@@ -1,4 +1,4 @@
-**2.87.0** (23 Nov 2026)
+**2.87.0** (1 Dec 2026)
 
 - Adds `consent_mode: 'exempt'` for CNIL's audience-measurement exemption. Until `opt_in_tracking()`, the SDK stores nothing and sends only anonymous page views, clicks, scrolls and page exits (`$mp_web_page_view`, `$mp_click`, `$mp_scroll`, `$mp_page_leave`) with a fixed set of non-identifying properties: URLs are cut to origin and path, `$browser_version` is truncated to the major version, `time` is rounded down to the hour, and each event carries `$mp_exempt: true`. Exempt events are sent one per request, never batched or queued, and skip `before_send_events` (`on_track` still runs, before the filter). Remote settings are fetched in this mode so they can turn on the autocapture the events come from. After an opt-in, tracking works as under `'require_consent'`; `opt_out_tracking()` stops full tracking but leaves the visitor exempt.
 - Adds a `consent_exempt_allowlist` config (`{events: [], properties: []}`) that adds events and properties to what `'exempt'` sends before consent. Anything listed is sent without consent.
