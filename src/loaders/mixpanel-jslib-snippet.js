@@ -90,7 +90,8 @@ var MIXPANEL_LIB_URL = '//cdn.mxpnl.com/libs/mixpanel-2-latest.min.js';
         script.type = "text/javascript";
         script.async = true;
 
-        if (typeof MIXPANEL_CUSTOM_LIB_URL !== 'undefined') {
+        // A DOM element with this id or name is exposed as a window property; only a string is a URL.
+        if (typeof MIXPANEL_CUSTOM_LIB_URL === 'string') {
             script.src = MIXPANEL_CUSTOM_LIB_URL;
         } else if (document.location.protocol === 'file:' && MIXPANEL_LIB_URL.match(/^\/\//)) {
             script.src = 'https:' + MIXPANEL_LIB_URL;
