@@ -488,6 +488,21 @@ describe(`_.getQueryParam`, function() {
     expect(_.getQueryParam(`https://example.com/?q=hello+world%21`, `q`)).to.equal(`hello world!`);
   });
 
+  it(`keeps an encoded plus sign (%2B) as a plus sign`, function() {
+    expect(_.getQueryParam(`https://example.com/?q=c%2B%2B`, `q`)).to.equal(`c++`);
+    expect(_.getQueryParam(`https://example.com/?q=a+b%2Bc`, `q`)).to.equal(`a b+c`);
+  });
+
+  it(`converts + to space when the value is malformed and cannot be decoded`, function() {
+    const consoleError = console.error;
+    console.error = function() {};
+    try {
+      expect(_.getQueryParam(`https://example.com/?q=a+b%E0%A4%A`, `q`)).to.equal(`a b%E0%A4%A`);
+    } finally {
+      console.error = consoleError;
+    }
+  });
+
   it(`treats bracket metacharacters in the param name literally`, function() {
     // Brackets in the name must match literally, not as a regex character class.
     expect(_.getQueryParam(`https://example.com/?a[b]=c`, `a[b]`)).to.equal(`c`);

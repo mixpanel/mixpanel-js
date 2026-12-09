@@ -967,13 +967,14 @@ _.getQueryParam = function(url, param) {
     if (results === null || (results && typeof(results[1]) !== 'string' && results[1].length)) {
         return '';
     } else {
-        var result = results[1];
+        // A literal '+' is encoded as %2B, so turn '+' into a space before decoding.
+        var result = results[1].replace(/\+/g, ' ');
         try {
             result = decodeURIComponent(result);
         } catch(err) {
-            console.error('Skipping decoding for malformed query param: ' + result);
+            console.error('Skipping decoding for malformed query param: ' + results[1]);
         }
-        return result.replace(/\+/g, ' ');
+        return result;
     }
 };
 
