@@ -13,24 +13,18 @@ describe(`exemptEventProperties`, function() {
     },
   });
 
-  const NO_EXTRAS = {};
-
   it(`is null for an event that isn't allowed`, function() {
-    expect(exemptEventProperties(`Purchase`, {}, NO_EXTRAS)).to.equal(null);
-    expect(exemptEventProperties(`$identify`, {}, NO_EXTRAS)).to.equal(null);
+    expect(exemptEventProperties(`Purchase`, {})).to.equal(null);
+    expect(exemptEventProperties(`$identify`, {})).to.equal(null);
   });
 
   it(`allows page views, clicks, scrolls and page exits`, function() {
     [`$mp_web_page_view`, `$mp_click`, `$mp_scroll`, `$mp_page_leave`].forEach(
-      eventName => expect(exemptEventProperties(eventName, {}, NO_EXTRAS)).to.deep.equal({$mp_exempt: true})
+      eventName => expect(exemptEventProperties(eventName, {})).to.deep.equal({$mp_exempt: true})
     );
   });
 
-  it(`allows the events consent_exempt_allowlist adds`, function() {
-    expect(exemptEventProperties(`Signup Viewed`, {}, {events: [`Signup Viewed`]})).to.deep.equal({$mp_exempt: true});
-  });
-
-  it(`keeps only the allowed properties, and the ones consent_exempt_allowlist adds`, function() {
+  it(`keeps only the allowed properties`, function() {
     const properties = {
       token: `tok`,
       $os: `Mac OS X`,
@@ -42,36 +36,30 @@ describe(`exemptEventProperties`, function() {
       utm_source: `ad`,
     };
 
-    expect(exemptEventProperties(`$mp_click`, properties, NO_EXTRAS)).to.deep.equal({token: `tok`, $os: `Mac OS X`, $mp_exempt: true});
-    expect(exemptEventProperties(`$mp_click`, properties, {properties: [`section`]})).to.deep.equal({
-      token: `tok`,
-      $os: `Mac OS X`,
-      section: `pricing`,
-      $mp_exempt: true,
-    });
+    expect(exemptEventProperties(`$mp_click`, properties)).to.deep.equal({token: `tok`, $os: `Mac OS X`, $mp_exempt: true});
   });
 
   it(`floors the time to the hour and keeps the browser's major version`, function() {
-    const properties = exemptEventProperties(`$mp_click`, {time: 1793900123.456, $browser_version: 120.5}, NO_EXTRAS);
+    const properties = exemptEventProperties(`$mp_click`, {time: 1793900123.456, $browser_version: 120.5});
 
     expect(properties.time).to.equal(1793898000);
     expect(properties.$browser_version).to.equal(120);
   });
 
   it(`sends URLs as origin and path, without credentials`, function() {
-    const hrefSent = href => exemptEventProperties(`$mp_click`, {$el_attr__href: href}, NO_EXTRAS).$el_attr__href;
+    const hrefSent = href => exemptEventProperties(`$mp_click`, {$el_attr__href: href}).$el_attr__href;
 
     expect(hrefSent(`https://user:secret@example.com/docs?id=1#top`)).to.equal(`https://example.com/docs`);
     expect(hrefSent(`https://user:p@ss@example.com/docs`)).to.equal(`https://example.com/docs`);
     expect(hrefSent(`/pricing?ref=nav`)).to.equal(`/pricing`);
     // browsers ignore this whitespace, so the link works
     expect(hrefSent(`\nhttps://user:secret@example.com/docs `)).to.equal(`https://example.com/docs`);
-    expect(exemptEventProperties(`$mp_click`, {$current_url: `https://example.com/home?utm_source=ad`}, NO_EXTRAS).$current_url)
+    expect(exemptEventProperties(`$mp_click`, {$current_url: `https://example.com/home?utm_source=ad`}).$current_url)
       .to.equal(`https://example.com/home`);
   });
 
   it(`drops URLs that aren't http(s) or relative, and URLs that aren't strings`, function() {
-    const hrefSent = href => exemptEventProperties(`$mp_click`, {$el_attr__href: href}, NO_EXTRAS);
+    const hrefSent = href => exemptEventProperties(`$mp_click`, {$el_attr__href: href});
 
     [
       `mailto:alice@example.com`, `tel:+33100000000`, ` mailto:alice@example.com`, `mail\tto:alice@example.com`, 42,
@@ -83,7 +71,7 @@ describe(`exemptEventProperties`, function() {
   });
 
   it(`filters properties named like Object methods`, function() {
-    expect(exemptEventProperties(`$mp_click`, {hasOwnProperty: `shadowed`, $os: `iOS`}, NO_EXTRAS))
+    expect(exemptEventProperties(`$mp_click`, {hasOwnProperty: `shadowed`, $os: `iOS`}))
       .to.deep.equal({$os: `iOS`, $mp_exempt: true});
   });
 });
