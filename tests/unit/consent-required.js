@@ -243,17 +243,6 @@ CONSENT_REQUIRED_MODES.forEach(mode => describe(`consent_mode: '${mode}'`, funct
         expect(instance._send_request.called).to.equal(false);
       });
 
-      it(`should send the events and properties consent_exempt_allowlist adds`, function() {
-        const instance = initInstance({consent_exempt_allowlist: {events: [`Signup Viewed`], properties: [`step`]}});
-
-        instance.track(`Signup Viewed`, {step: 2, plan: `pro`});
-
-        const [event] = sentEvents(instance);
-        expect(event.event).to.equal(`Signup Viewed`);
-        expect(event.properties.step).to.equal(2);
-        expect(event.properties).to.not.have.property(`plan`);
-      });
-
       it(`should send exempt events again after a withdrawal, and none after an objection`, function() {
         const withdrawn = initInstance({}, `consent_required_withdrawn`);
         withdrawn.opt_in_tracking({track: null});

@@ -46,19 +46,15 @@ var SECONDS_PER_HOUR = 3600;
  * The properties to send for an event before consent, or null if the event isn't sent.
  * @param {string} eventName
  * @param {Object} properties the event's properties after property_blacklist
- * @param {{events: Array<string>|undefined, properties: Array<string>|undefined}} extraAllowed
- *     the consent_exempt_allowlist config, which adds events and properties to the defaults
  * @returns {Object|null}
  */
-export function exemptEventProperties(eventName, properties, extraAllowed) {
-    var allowedEvents = EXEMPT_EVENTS.concat(extraAllowed['events'] || []);
-    if (!_.include(allowedEvents, eventName)) {
+export function exemptEventProperties(eventName, properties) {
+    if (!_.include(EXEMPT_EVENTS, eventName)) {
         return null;
     }
 
-    var allowedProperties = EXEMPT_PROPERTIES.concat(extraAllowed['properties'] || []);
     var exemptProperties = {};
-    _.each(allowedProperties, function(property) {
+    _.each(EXEMPT_PROPERTIES, function(property) {
         if (Object.prototype.hasOwnProperty.call(properties, property)) {
             exemptProperties[property] = properties[property];
         }
