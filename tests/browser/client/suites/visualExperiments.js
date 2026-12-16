@@ -194,6 +194,40 @@ export function visualExperimentsTests(mixpanel) {
       expect(exposures()).to.have.length(1);
     });
 
+    it(`never runs a JSON script block that a variant targets`, async function() {
+      // Created through the DOM, not innerHTML, so the browser skips the block for
+      // its type without marking it started, as it does for a parsed JSON-LD block.
+      const jsonBlock = id => {
+        const block = document.createElement(`script`);
+        block.id = id;
+        block.type = `application/ld+json`;
+        block.textContent = `{}`;
+        fixture.appendChild(block);
+        return block;
+      };
+
+      // The same writes made directly do run the block, so the attack is real here.
+      const control = jsonBlock(`ve-control-json`);
+      control.setAttribute(`type`, `text/javascript`);
+      control.textContent = `window.__veControlRan = true`;
+      expect(window.__veControlRan).to.equal(true);
+      delete window.__veControlRan;
+
+      const target = jsonBlock(`ve-json`);
+      response = {flags: {[FLAG_KEY]: variant([
+        textChange(`Variant text`),
+        {type: `setAttribute`, selector: `#ve-json`, attribute: `type`, value: `text/javascript`},
+        {type: `setText`, selector: `#ve-json`, value: `window.__veVariantRan = true`},
+      ])}};
+      await initializeAndSettle();
+      await untilDone(() => text() === `Variant text`);
+      await new Promise(resolve => realSetTimeout(resolve, 100));
+
+      expect(window.__veVariantRan).to.equal(undefined);
+      expect(target.getAttribute(`type`)).to.equal(`application/ld+json`);
+      expect(target.textContent).to.equal(`{}`);
+    });
+
     it(`re-applies changes after the page re-renders or replaces the target`, async function() {
       await initializeAndSettle();
       await untilDone(() => text() === `Variant text`);
