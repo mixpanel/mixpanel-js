@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 
 import sinon from 'sinon';
-import { window } from '../../src/window';
+import { window } from '../../src/utils/window';
 import { IDBStorageWrapper } from '../../src/storage/indexed-db';
 import {
   MIXPANEL_BROWSER_DB_NAME,

@@ -6,7 +6,7 @@
  * init when nothing is stored.
  */
 
-import { _ } from './utils';
+import { _ } from '../utils';
 import {
     optIn,
     optOut,
@@ -15,8 +15,8 @@ import {
     getOptOutCheckPersistenceType,
     doNotTrackApplies
 } from './opt-out-flag';
-import { CONSENT_MODES, DECISION_OPTED_OUT, DECISION_OBJECTED, readDecision } from './consent-modes';
-import { decisionStorageConfig, storeObjection } from './consent-decisions';
+import { CONSENT_MODES, DECISION_OPTED_OUT, DECISION_OBJECTED, readDecision } from './modes';
+import { decisionStorageConfig, storeObjection } from './decisions';
 
 /**
  * @constructor

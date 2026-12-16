@@ -12,7 +12,7 @@ describe(`visual-experiments engine`, function() {
     // requestAnimationFrame is only present in jsdom under pretendToBeVisual, and
     // the engine now requires it (see VisualChangeEngine supported()).
     pretendToBeVisual: true,
-    reImportModules: [`../../src/window`, `../../src/visual-experiments/engine`],
+    reImportModules: [`../../src/utils/window`, `../../src/visual-experiments/engine`],
     beforeCallback: modules => {
       VisualChangeEngine = modules[1].VisualChangeEngine;
       engine = new VisualChangeEngine();

@@ -2,7 +2,7 @@ import chai, { expect } from 'chai';
 import sinon from 'sinon';
 import sinonChai from 'sinon-chai';
 
-import { window } from '../../src/window';
+import { window } from '../../src/utils/window';
 
 import { FeatureFlagManager } from '../../src/flags/index';
 import { FeatureFlagPersistence, VariantLookupPolicy } from '../../src/flags/flags-persistence';
@@ -12,7 +12,7 @@ import { ALLOW_ALL_CONSENT_GATE } from './test-utils/consent-gate';
 
 chai.use(sinonChai);
 
-// In the plain (non-DOM) unit environment the src/window stub cannot resolve
+// In the plain (non-DOM) unit environment the src/utils/window stub cannot resolve
 // urls, so page scoping is permissive here; it is asserted in the jsdom-backed
 // VisualExperimentsManager suite.
 const PAGE_URL = `http://localhost/pricing`;

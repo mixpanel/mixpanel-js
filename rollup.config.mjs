@@ -191,7 +191,7 @@ const ASYNC_BUNDLE_BUILDS = [
         ]
         : []),
     ],
-    plugins: [aliasRrweb(), writeToManifest()],
+    plugins: [aliasRrweb(), nodeResolve({browser: true}), writeToManifest()],
   },
 
   // Targeting bundle (feature flags / experiments)

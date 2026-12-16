@@ -1,4 +1,4 @@
-import { Promise } from '../promise-polyfill';
+import { Promise } from '../utils/promise-polyfill';
 import { IDBStorageWrapper } from '../storage/indexed-db';
 import {
     MIXPANEL_BROWSER_DB_NAME,

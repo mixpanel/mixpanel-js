@@ -1,7 +1,7 @@
 /* eslint camelcase: "off" */
 
 import { _, console } from './utils';
-import { window } from './window';
+import { window } from './utils/window';
 
 /**
  * DomTracker Object

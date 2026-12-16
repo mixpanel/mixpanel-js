@@ -1,6 +1,6 @@
 /* eslint camelcase: "off" */
 
-import { EV_HASHCHANGE, EV_MP_LOCATION_CHANGE, EV_POPSTATE } from './utils';
+import { EV_HASHCHANGE, EV_MP_LOCATION_CHANGE, EV_POPSTATE } from './index';
 import { window } from './window';
 
 // Shared SPA location-change detector. Normalizes the four ways a single-page app

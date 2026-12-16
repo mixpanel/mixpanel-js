@@ -11,8 +11,8 @@
  * These functions are used internally by the SDK and are not intended to be publicly exposed.
  */
 
-import { _, console, getLocalStorage, localStorageSupported } from './utils';
-import { window } from './window';
+import { _, console, getLocalStorage, localStorageSupported } from '../utils';
+import { window } from '../utils/window';
 
 /**
  * A function used to track a Mixpanel event (e.g. MixpanelLib.track)

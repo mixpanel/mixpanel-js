@@ -1,5 +1,5 @@
 /*
- * Integration guard: the location-change detection extracted into src/navigation.js
+ * Integration guard: the location-change detection extracted into src/utils/navigation.js
  * still drives autocapture's SPA pageview re-firing. Autocapture subscribes to the
  * EV_MP_LOCATION_CHANGE event that ensureLocationChangeListeners() dispatches.
  */

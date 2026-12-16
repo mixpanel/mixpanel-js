@@ -1,5 +1,5 @@
-import { Promise } from './promise-polyfill';
-import { console_with_prefix, localStorageSupported, getLocalStorage, _ } from './utils'; // eslint-disable-line camelcase
+import { Promise } from '../utils/promise-polyfill';
+import { console_with_prefix, localStorageSupported, getLocalStorage, _ } from '../utils'; // eslint-disable-line camelcase
 
 var logger = console_with_prefix('lock');
 

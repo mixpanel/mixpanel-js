@@ -2,8 +2,8 @@
 
 import {RECORDER_FILENAME, TARGETING_FILENAME, RECORDER_GLOBAL_NAME} from './config';
 import { _, console, console_with_prefix, safewrap, safewrapClass } from './utils';
-import { window } from './window';
-import { Promise } from './promise-polyfill';
+import { window } from './utils/window';
+import { Promise } from './utils/promise-polyfill';
 import { IDBStorageWrapper } from './storage/indexed-db';
 import {
     MIXPANEL_BROWSER_DB_NAME,

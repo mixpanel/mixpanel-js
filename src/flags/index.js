@@ -1,5 +1,5 @@
 import { _, console_with_prefix, generateTraceparent, NOOP_FUNC, safewrapClass } from '../utils'; // eslint-disable-line camelcase
-import { window } from '../window';
+import { window } from '../utils/window';
 import { Config, TARGETING_GLOBAL_NAME } from '../config';
 import {
     getTargetingPromise

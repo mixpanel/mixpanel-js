@@ -14,7 +14,7 @@ describe(`navigation location-change detector`, function() {
     url: `http://localhost/a`,
     // Re-import navigation each test so its module-level "installed" guard resets
     // and it binds to the fresh jsdom window/history.
-    reImportModules: [`../../src/window`, `../../src/navigation`],
+    reImportModules: [`../../src/utils/window`, `../../src/utils/navigation`],
     beforeCallback: modules => {
       navigation = modules[1];
       EV = navigation.EV_MP_LOCATION_CHANGE;

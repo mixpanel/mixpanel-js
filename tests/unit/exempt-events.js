@@ -7,7 +7,7 @@ describe(`exemptEventProperties`, function() {
   let exemptEventProperties;
 
   jsdomSetup({
-    reImportModules: [`../../src/window`, `../../src/utils`, `../../src/exempt-events`],
+    reImportModules: [`../../src/utils/window`, `../../src/utils`, `../../src/consent/exempt-events`],
     beforeCallback: modules => {
       ({exemptEventProperties} = modules[2]);
     },

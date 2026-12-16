@@ -17,8 +17,8 @@ describe(`consent manager`, function() {
       Object.keys(require.cache)
         .filter(modulePath => modulePath.startsWith(SRC_DIR))
         .forEach(modulePath => delete require.cache[modulePath]);
-      ({ConsentManager} = require(`../../src/consent-manager`));
-      ({resolveConsentMode, readDecision} = require(`../../src/consent-modes`));
+      ({ConsentManager} = require(`../../src/consent/manager`));
+      ({resolveConsentMode, readDecision} = require(`../../src/consent/modes`));
       utils = require(`../../src/utils`);
       window.localStorage.clear();
       setPersistenceDisabled = sinon.spy();

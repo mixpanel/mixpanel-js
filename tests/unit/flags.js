@@ -3,11 +3,11 @@ import sinon from "sinon";
 import sinonChai from "sinon-chai";
 import * as jsonLogic from "json-logic-js";
 
-import { window } from "../../src/window";
+import { window } from "../../src/utils/window";
 import { Config } from "../../src/config";
 
 import { FeatureFlagManager } from "../../src/flags/index";
-import { buildConsentGate } from "../../src/consent-gate";
+import { buildConsentGate } from "../../src/consent/gate";
 import { eventMatchesCriteria } from "../../src/targeting/event-matcher";
 import {
   FeatureFlagPersistence,

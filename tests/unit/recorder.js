@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import { EventType } from '../../src/recorder/rrweb-entrypoint';
 
 import sinon from 'sinon';
-import { window } from '../../src/window';
+import { window } from '../../src/utils/window';
 import localStorage from 'localStorage';
 import { setupFakeIDB, idbGetItem, idbSetItem } from './test-utils/indexed-db';
 import { MixpanelRecorder } from '../../src/recorder/recorder';

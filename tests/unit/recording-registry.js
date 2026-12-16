@@ -1,12 +1,12 @@
 import { expect } from 'chai';
 
 import sinon from 'sinon';
-import { window } from '../../src/window';
+import { window } from '../../src/utils/window';
 import localStorage from 'localStorage';
 import { setupFakeIDB, idbGetItem, idbSetItem, idbCreateDatabase } from './test-utils/indexed-db';
 import { RecordingRegistry } from '../../src/recorder/recording-registry';
-import { buildConsentGate } from '../../src/consent-gate';
-import { consentGateFor } from '../../src/consent-gate';
+import { buildConsentGate } from '../../src/consent/gate';
+import { consentGateFor } from '../../src/consent/gate';
 import { MockMixpanelLib } from './test-utils/mock-mixpanel-lib';
 
 describe(`RecordingRegistry`, function() {
