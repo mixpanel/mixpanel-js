@@ -13,7 +13,7 @@
  * Reading writes nothing, so allows() works while the instance is built; init() makes the writes.
  */
 
-import { _, getLocalStorage } from './utils';
+import { _, getLocalStorage } from '../utils';
 import { OPT_IN_OUT_FLAG_PREFIX, doNotTrackApplies } from './opt-out-flag';
 import {
     CONSENT_MODES,
@@ -23,7 +23,7 @@ import {
     DECISION_OPTED_OUT,
     DECISION_OBJECTED,
     readDecision
-} from './consent-modes';
+} from './modes';
 
 /** @const */ var OBJECTION_PREFIX = '__mp_objection_';
 

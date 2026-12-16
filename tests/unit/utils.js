@@ -3,7 +3,7 @@ import sinon from 'sinon';
 import localStorage from 'localStorage';
 
 import { batchedThrottle, canUseCompressionStream, extract_domain, generateTraceparent, localStorageSupported, _, document } from '../../src/utils';
-import { window } from '../../src/window';
+import { window } from '../../src/utils/window';
 
 describe(`extract_domain`, function() {
   it(`matches simple domain names`, function() {

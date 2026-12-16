@@ -1,8 +1,8 @@
 import { record } from './rrweb-entrypoint';
-import { Promise } from '../promise-polyfill';
+import { Promise } from '../utils/promise-polyfill';
 import { SessionRecording } from './session-recording';
 import { RecordingRegistry } from './recording-registry';
-import { consentGateFor } from '../consent-gate';
+import { consentGateFor } from '../consent/gate';
 
 import { console_with_prefix, _ } from '../utils'; // eslint-disable-line camelcase
 

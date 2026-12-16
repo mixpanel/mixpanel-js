@@ -27,7 +27,7 @@ describe(`opt-out status on a Mixpanel instance`, function() {
       const {loadNoop} = require(`../../src/loaders/bundle-loaders`);
       mixpanel = init_as_module(loadNoop);
       utils = require(`../../src/utils`);
-      gdpr = require(`../../src/opt-out-flag`);
+      gdpr = require(`../../src/consent/opt-out-flag`);
       window.localStorage.clear();
     },
   });

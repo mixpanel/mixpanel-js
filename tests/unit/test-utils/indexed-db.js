@@ -1,6 +1,6 @@
 import { IDBFactory, IDBDatabase} from 'fake-indexeddb';
 
-import { window } from '../../../src/window';
+import { window } from '../../../src/utils/window';
 import {
   MIXPANEL_BROWSER_DB_NAME,
   RECORDING_EVENTS_STORE_NAME,

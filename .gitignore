@@ -11,3 +11,6 @@ tunnel.log
 .DS_Store
 /tests/browser/results/
 /tests/unit/results/
+
+# Claude Code local state (worktrees, settings)
+/.claude/

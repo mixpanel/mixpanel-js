@@ -1,4 +1,4 @@
-import { Promise } from '../promise-polyfill';
+import { Promise } from '../utils/promise-polyfill';
 import { _, JSONParse, JSONStringify, getLocalStorage } from '../utils'; // eslint-disable-line camelcase
 
 /**

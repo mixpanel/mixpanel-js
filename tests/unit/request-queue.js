@@ -6,9 +6,9 @@ import uniq from 'lodash/uniq';
 import sinon from 'sinon';
 
 import { acquireLockForPid } from './test-utils/lock';
-import { RequestQueue } from '../../src/request-queue';
+import { RequestQueue } from '../../src/transport/request-queue';
 import { LocalStorageWrapper } from '../../src/storage/local-storage';
-import { buildConsentGate } from '../../src/consent-gate';
+import { buildConsentGate } from '../../src/consent/gate';
 import { ALLOW_ALL_CONSENT_GATE } from './test-utils/consent-gate';
 
 const DEFAULT_FLUSH_INTERVAL = 10000;

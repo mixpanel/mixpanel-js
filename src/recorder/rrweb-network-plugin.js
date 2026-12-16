@@ -7,7 +7,7 @@
  *
  */
 import { console_with_prefix, _ } from '../utils'; // eslint-disable-line camelcase
-import { urlMatchesRegexList } from '../url-matching';
+import { urlMatchesRegexList } from '../utils/url-matching';
 
 var logger = console_with_prefix('network-plugin');
 

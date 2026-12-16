@@ -2,7 +2,7 @@
  * The anonymous audience events consent_mode 'exempt' sends before consent: page views, clicks,
  * scrolls and page exits, with properties that can't identify the visitor.
  */
-import { _ } from './utils';
+import { _ } from '../utils';
 
 var EXEMPT_EVENTS = ['$mp_web_page_view', '$mp_click', '$mp_scroll', '$mp_page_leave'];
 

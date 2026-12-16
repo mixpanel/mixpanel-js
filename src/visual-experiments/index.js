@@ -1,12 +1,12 @@
 /* eslint camelcase: "off" */
 
 import { _, console_with_prefix, NOOP_FUNC, safewrapClass } from '../utils'; // eslint-disable-line camelcase
-import { window } from '../window';
-import { onLocationChange } from '../navigation';
+import { window } from '../utils/window';
+import { onLocationChange } from '../utils/navigation';
 import { VisualChangeEngine } from './engine';
 import { AntiFlickerController } from './anti-flicker';
 import { anySelectorPresent, ExposureWatcher } from './exposure-watcher';
-import { normalizePathname, urlTargetMatches } from '../url-matching';
+import { normalizePathname, urlTargetMatches } from '../utils/url-matching';
 
 var logger = console_with_prefix('visual-experiments');
 

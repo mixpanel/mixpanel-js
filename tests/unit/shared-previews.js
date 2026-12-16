@@ -4,7 +4,7 @@ import { JSDOM } from 'jsdom';
 import { FeatureFlagManager } from '../../src/flags/index';
 import { FeatureFlagPersistence, VariantLookupPolicy } from '../../src/flags/flags-persistence';
 import { VisualExperimentsManager } from '../../src/visual-experiments/index';
-import { window } from '../../src/window';
+import { window } from '../../src/utils/window';
 import { _, document } from '../../src/utils';
 import { setupFakeIDB } from './test-utils/indexed-db';
 import { ALLOW_ALL_CONSENT_GATE } from './test-utils/consent-gate';

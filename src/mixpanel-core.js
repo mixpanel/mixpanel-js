@@ -1,14 +1,14 @@
 /* eslint camelcase: "off" */
 import {Config, TARGETING_FILENAME} from './config';
 import { MAX_RECORDING_MS, _, console, userAgent, document, navigator, slice, NOOP_FUNC, JSONStringify, safewrap } from './utils';
-import { window } from './window';
+import { window } from './utils/window';
 import { Autocapture } from './autocapture';
 import { FeatureFlagManager } from './flags';
 import { VisualExperimentsManager } from './visual-experiments';
 import { RecorderManager } from './recorder-manager';
 import { FormTracker, LinkTracker } from './dom-trackers';
-import { RequestBatcher } from './request-batcher';
-import { Promise } from './promise-polyfill';
+import { RequestBatcher } from './transport/request-batcher';
+import { Promise } from './utils/promise-polyfill';
 import { MixpanelGroup } from './mixpanel-group';
 import { MixpanelPeople } from './mixpanel-people';
 import {
@@ -16,8 +16,8 @@ import {
     PEOPLE_DISTINCT_ID_KEY,
     ALIAS_ID_KEY
 } from './mixpanel-persistence';
-import { ConsentManager } from './consent-manager';
-import { exemptEventProperties } from './exempt-events';
+import { ConsentManager } from './consent/manager';
+import { exemptEventProperties } from './consent/exempt-events';
 
 /*
  * Mixpanel JS Library

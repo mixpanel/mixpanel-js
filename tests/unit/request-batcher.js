@@ -4,11 +4,11 @@ import sinon from 'sinon';
 import sinonChai from 'sinon-chai';
 import { LocalStorageWrapper } from '../../src/storage/local-storage';
 
-import { window } from '../../src/window';
+import { window } from '../../src/utils/window';
 
 chai.use(sinonChai);
 
-import { RequestBatcher } from '../../src/request-batcher';
+import { RequestBatcher } from '../../src/transport/request-batcher';
 import {mapValues} from 'lodash';
 import { ALLOW_ALL_CONSENT_GATE } from './test-utils/consent-gate';
 

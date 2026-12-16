@@ -1,5 +1,5 @@
-import { Promise } from '../promise-polyfill';
-import { window } from '../window';
+import { Promise } from '../utils/promise-polyfill';
+import { window } from '../utils/window';
 
 /**
  * @type {import('./wrapper').StorageWrapper}

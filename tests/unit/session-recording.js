@@ -4,11 +4,11 @@
 
 import { expect } from 'chai';
 import { SessionRecording } from '../../src/recorder/session-recording';
-import { consentGateFor } from '../../src/consent-gate';
+import { consentGateFor } from '../../src/consent/gate';
 import { IncrementalSource, EventType } from '@mixpanel/rrweb-types';
 
 import sinon from 'sinon';
-import { window } from '../../src/window';
+import { window } from '../../src/utils/window';
 import localStorage from 'localStorage';
 import { setupFakeIDB, idbGetItem, idbSetItem, idbCreateDatabase } from './test-utils/indexed-db';
 import { MockMixpanelLib } from './test-utils/mock-mixpanel-lib';

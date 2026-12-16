@@ -1,7 +1,7 @@
 import { expect } from "chai";
 import sinon from "sinon";
 import { RecorderManager } from "../../src/recorder-manager";
-import { window } from "../../src/window";
+import { window } from "../../src/utils/window";
 import { RECORDER_GLOBAL_NAME, TARGETING_GLOBAL_NAME, RECORDER_FILENAME, TARGETING_FILENAME } from "../../src/config";
 import { ALLOW_ALL_CONSENT_GATE } from "./test-utils/consent-gate";
 
