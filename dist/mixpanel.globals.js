@@ -3,7 +3,7 @@
 
     var Config = {
         DEBUG: false,
-        LIB_VERSION: '2.87.0'
+        LIB_VERSION: '2.88.0-rc1'
     };
 
     // Window global names for async modules
@@ -11,8 +11,8 @@
     var RECORDER_GLOBAL_NAME = '__mp_recorder';
 
     // Constants that are injected at build-time for the names of async modules.
-    var RECORDER_FILENAME = 'mixpanel-recorder-ryYWNMNB.js';
-    var TARGETING_FILENAME = 'mixpanel-targeting-BVhlj68p.js';
+    var RECORDER_FILENAME = 'mixpanel-recorder-C0l1dOBo.js';
+    var TARGETING_FILENAME = 'mixpanel-targeting-BErIfUQA.js';
 
     // since es6 imports are static and we run unit tests from the console, window won't be defined when importing this file
     var win;
@@ -1269,7 +1269,9 @@
         'chrome-lighthouse',
         'facebookexternal',
         'petalbot',
-        'pinterest',
+        // The Pinterest app also includes Pinterest in its browser user agent.
+        'pinterestbot',
+        'pinterest.com/bot.html',
         'screaming frog',
         'yahoo! slurp',
         'yandex',
@@ -4588,13 +4590,25 @@
                         openRequest['transaction']['abort']();
                         return;
                     }
-                    var db = ev.target.result;
-
-                    storeNamesInDb.forEach(function (storeName) {
-                        if (!db.objectStoreNames.contains(storeName)) {
-                            db.createObjectStore(storeName);
+                    try {
+                        var db = openRequest.result || (ev.target && ev.target.result);
+                        if (!db) {
+                            throw new Error('IndexedDB database unavailable during upgrade');
                         }
-                    });
+
+                        storeNamesInDb.forEach(function (storeName) {
+                            if (!db.objectStoreNames.contains(storeName)) {
+                                db.createObjectStore(storeName);
+                            }
+                        });
+                    } catch (err) {
+                        reject(err);
+                        try {
+                            openRequest['transaction']['abort']();
+                        } catch (abortErr) {
+                            return;
+                        }
+                    }
                 };
             });
         };
@@ -5737,6 +5751,9 @@
     // so anything outside it never reaches replay; the extension drives the same
     // dispatch during authoring. Unknown types are logged and skipped. Text edits go
     // through setText (textContent), never innerHTML, so no markup is ever parsed.
+    // Every type is refused on BLOCKED_ELEMENTS, only style changes reach
+    // EMBED_ELEMENTS, and attribute writes are limited to the allowlist in
+    // isAllowedAttribute, on first apply and on re-apply alike.
 
     // The engine needs a queryable DOM plus MutationObserver, requestAnimationFrame,
     // and WeakSet. If any is missing the engine no-ops instead of partially applying.
@@ -5769,30 +5786,140 @@
     // through those writes, so passes converge; the cap guards anyway.
     var MAX_APPLY_PASSES = 3;
 
-    // Values whose scheme can execute script when placed in a URL-bearing attribute
-    // (href, src, formaction, xlink:href, ...). Control chars/whitespace are stripped
-    // before the test because browsers ignore them within a scheme (e.g. "java\tscript:").
-    var DANGEROUS_URI_VALUE = /^(?:javascript|vbscript):|^data:text\/html/i;
+    // No mutation of any type may touch these elements. Changing their text or
+    // attributes can make the browser run or fetch script (a script block whose
+    // type, text or src changes is prepared again), replace stylesheets, change the
+    // base URL that relative URLs and form submissions resolve against, or load
+    // another document. The head holds these elements, so it is blocked too.
+    var BLOCKED_ELEMENTS = [
+        'script', 'style', 'link', 'base', 'meta', 'head',
+        'frame', 'frameset', 'template'
+    ];
 
-    // Reject attributes that can introduce script/active content when set from a
-    // persisted or authored value: any inline event handler (on*), iframe srcdoc
-    // (full HTML injection), and URL-bearing attributes carrying an executable scheme.
-    // setAttribute and setAttributes (which delegates here) both go through this guard.
-    var isUnsafeAttribute = function(name, value) {
-        if (!name) {
+    // A text write removes every child of its target. On the root element that
+    // would remove the head and the blocked elements in it.
+    var TEXT_BLOCKED_ELEMENTS = ['html'];
+
+    // Embedded documents can be restyled or hidden, but their attributes (src,
+    // srcdoc, data) and content stay as the page wrote them.
+    var EMBED_ELEMENTS = ['iframe', 'object', 'embed'];
+    var EMBED_MUTATION_TYPES = ['setStyle', 'hide'];
+
+    var isAllowedTarget = function(el, type) {
+        var tag = tagName(el);
+        if (_.include(EMBED_ELEMENTS, tag)) {
+            return _.include(EMBED_MUTATION_TYPES, type);
+        }
+        if (type === 'setText' && _.include(TEXT_BLOCKED_ELEMENTS, tag)) {
+            return false;
+        }
+        return !_.include(BLOCKED_ELEMENTS, tag);
+    };
+
+    var tagName = function(el) {
+        return ('' + (el.localName || el.nodeName || '')).toLowerCase();
+    };
+
+    // setAttribute and setAttributes may only write the attributes listed here.
+    // Everything else (event handlers, form actions, input types, id, name, ...)
+    // is refused, so an attribute with side effects stays blocked until it is
+    // added on purpose.
+    var GLOBAL_ATTRIBUTES = ['title', 'lang', 'dir', 'role', 'class', 'style'];
+    var GLOBAL_ATTRIBUTE_PREFIXES = ['aria-', 'data-'];
+    var MEDIA_FLAGS = ['autoplay', 'muted', 'loop', 'controls', 'preload'];
+    var ELEMENT_ATTRIBUTES = {
+        'a': ['href', 'target', 'rel', 'hreflang'],
+        'area': ['href', 'target', 'rel', 'hreflang', 'alt'],
+        'img': ['src', 'srcset', 'sizes', 'alt', 'width', 'height', 'loading', 'decoding'],
+        'source': ['src', 'srcset', 'sizes', 'media', 'width', 'height'],
+        'video': ['src', 'poster', 'width', 'height', 'playsinline'].concat(MEDIA_FLAGS),
+        'audio': ['src'].concat(MEDIA_FLAGS),
+        'input': ['placeholder'],
+        'textarea': ['placeholder']
+    };
+
+    var LINK_SCHEMES = ['http', 'https', 'mailto', 'tel'];
+    var MEDIA_SCHEMES = ['http', 'https'];
+    var URL_SCHEME = /^([a-z][a-z0-9+.-]*):/i;
+
+    // A relative URL has no scheme and passes. Control chars and whitespace are
+    // removed before the test because browsers ignore them within a scheme
+    // (e.g. "java\tscript:"). Media attributes also accept data:image/ URLs.
+    var isAllowedUrl = function(value, isMedia) {
+        var compact = value.replace(/[\u0000- ]+/g, '');
+        var match = URL_SCHEME.exec(compact);
+        if (!match) {
             return true;
+        }
+        var scheme = match[1].toLowerCase();
+        if (isMedia && scheme === 'data') {
+            return /^data:image\//i.test(compact);
+        }
+        return _.include(isMedia ? MEDIA_SCHEMES : LINK_SCHEMES, scheme);
+    };
+
+    var SRCSET_SPACE = /[\t\n\f\r ]/;
+
+    // Reads candidates the way the HTML srcset parser does. A URL runs to the next
+    // whitespace, so a comma inside a URL does not split it. A candidate ends at a
+    // comma that trails the URL or follows its descriptors.
+    var isAllowedSrcset = function(value) {
+        var pos = 0;
+        while (pos < value.length) {
+            while (pos < value.length && (value.charAt(pos) === ',' || SRCSET_SPACE.test(value.charAt(pos)))) {
+                pos++;
+            }
+            var start = pos;
+            while (pos < value.length && !SRCSET_SPACE.test(value.charAt(pos))) {
+                pos++;
+            }
+            var token = value.slice(start, pos);
+            var url = token.replace(/,+$/, '');
+            if (url && !isAllowedUrl(url, true)) {
+                return false;
+            }
+            if (url !== token) {
+                continue;
+            }
+            var inParens = false;
+            while (pos < value.length) {
+                var c = value.charAt(pos++);
+                if (c === '(') {
+                    inParens = true;
+                } else if (c === ')') {
+                    inParens = false;
+                } else if (c === ',' && !inParens) {
+                    break;
+                }
+            }
+        }
+        return true;
+    };
+
+    var isAllowedAttribute = function(el, name, value) {
+        if (!name || typeof value !== 'string') {
+            return false;
         }
         var lower = ('' + name).toLowerCase();
-        if (lower.indexOf('on') === 0) {
-            return true;
+        var tag = tagName(el);
+        var allowed = _.include(GLOBAL_ATTRIBUTES, lower) ||
+            (Object.prototype.hasOwnProperty.call(ELEMENT_ATTRIBUTES, tag) && _.include(ELEMENT_ATTRIBUTES[tag], lower));
+        for (var i = 0; !allowed && i < GLOBAL_ATTRIBUTE_PREFIXES.length; i++) {
+            allowed = lower.indexOf(GLOBAL_ATTRIBUTE_PREFIXES[i]) === 0;
         }
-        if (lower === 'srcdoc') {
-            return true;
+        if (!allowed) {
+            return false;
         }
-        if (typeof value === 'string' && DANGEROUS_URI_VALUE.test(value.replace(/[\u0000-\u0020]+/g, ''))) {
-            return true;
+        if (lower === 'href') {
+            return isAllowedUrl(value, false);
         }
-        return false;
+        if (lower === 'src' || lower === 'poster') {
+            return isAllowedUrl(value, true);
+        }
+        if (lower === 'srcset') {
+            return isAllowedSrcset(value);
+        }
+        return true;
     };
 
     // Per-mutation "already applied" tracker. A WeakSet lets re-rendered nodes (new
@@ -5867,10 +5994,18 @@
     // those writes can change what other selectors in the set match.
     VisualChangeEngine.prototype._applyOneToElement = function(mutation, el, firstApply) {
         var type = mutation['type'];
+        if (!isAllowedTarget(el, type)) {
+            if (firstApply) {
+                logger$7.warn('Ignoring ' + type + ' mutation on a <' + tagName(el) + '> element');
+            }
+            return false;
+        }
         if (type === 'setAttribute') {
             var attr = mutation['attribute'];
-            if (isUnsafeAttribute(attr, mutation['value'])) {
-                logger$7.warn('Ignoring unsafe attribute mutation: ' + attr);
+            if (!isAllowedAttribute(el, attr, mutation['value'])) {
+                if (firstApply) {
+                    logger$7.warn('Ignoring disallowed attribute mutation: ' + attr);
+                }
                 return false;
             }
             if (!firstApply) {
@@ -5893,9 +6028,8 @@
             return true;
         } else if (type === 'setText') {
             // Replaces the element's text via textContent, not innerHTML: the value is
-            // treated as plain text (no markup is parsed, no scripts/handlers run), so
-            // this is safe to apply from persisted variants. Covers the editor's
-            // text-editing use case without the innerHTML XSS surface.
+            // treated as plain text and no markup is parsed. Script and style text is
+            // never reached, because those elements are refused above.
             if (!firstApply) {
                 if (el.textContent !== mutation['value']) {
                     el.textContent = mutation['value'];
@@ -6967,6 +7101,7 @@
         this.libBasePath = initOptions.libBasePath;
 
         this._recorder = null;
+        this._stopCount = 0;
         this._parentReplayId = null;
         this._parentFrameRetryInterval = null;
     };
@@ -7014,10 +7149,11 @@
         }
 
         var loadRecorder = _.bind(function(startNewIfInactive) {
+            var stopCount = this._stopCount;
             return new PromisePolyfill(_.bind(function(resolve) {
                 var handleLoadedRecorder = safewrap(_.bind(function() {
-                    // consent can be withdrawn while the bundle loads
-                    if (!this.consentGate.allowsStoring()) {
+                    // consent can be withdrawn, or the recording stopped, while the bundle loads
+                    if (!this.consentGate.allowsStoring() || this._stopCount !== stopCount) {
                         resolve();
                         return;
                     }
@@ -7122,6 +7258,7 @@
     };
 
     RecorderManager.prototype.stopSessionRecording = function() {
+        this._stopCount++;
         if (this._recorder) {
             return this._recorder['stopRecording']();
         }
@@ -8470,7 +8607,7 @@
      * @param {Object} mixpanel_instance
      * @param {string} group_key
      * @param {*} group_id
-     * @param {import('./consent-gate').ConsentGate} consentGate
+     * @param {import('./consent/gate').ConsentGate} consentGate
      */
     MixpanelGroup.prototype._init = function(mixpanel_instance, group_key, group_id, consentGate) {
         this._mixpanel = mixpanel_instance;
@@ -8690,7 +8827,7 @@
 
     /**
      * @param {Object} mixpanel_instance
-     * @param {import('./consent-gate').ConsentGate} consentGate
+     * @param {import('./consent/gate').ConsentGate} consentGate
      */
     MixpanelPeople.prototype._init = function(mixpanel_instance, consentGate) {
         this._mixpanel = mixpanel_instance;
@@ -10786,19 +10923,15 @@
      * The properties to send for an event before consent, or null if the event isn't sent.
      * @param {string} eventName
      * @param {Object} properties the event's properties after property_blacklist
-     * @param {{events: Array<string>|undefined, properties: Array<string>|undefined}} extraAllowed
-     *     the consent_exempt_allowlist config, which adds events and properties to the defaults
      * @returns {Object|null}
      */
-    function exemptEventProperties(eventName, properties, extraAllowed) {
-        var allowedEvents = EXEMPT_EVENTS.concat(extraAllowed['events'] || []);
-        if (!_.include(allowedEvents, eventName)) {
+    function exemptEventProperties(eventName, properties) {
+        if (!_.include(EXEMPT_EVENTS, eventName)) {
             return null;
         }
 
-        var allowedProperties = EXEMPT_PROPERTIES.concat(extraAllowed['properties'] || []);
         var exemptProperties = {};
-        _.each(allowedProperties, function(property) {
+        _.each(EXEMPT_PROPERTIES, function(property) {
             if (Object.prototype.hasOwnProperty.call(properties, property)) {
                 exemptProperties[property] = properties[property];
             }
@@ -10964,7 +11097,6 @@
         'opt_out_tracking_persistence_type': 'localStorage',
         'opt_out_tracking_cookie_prefix':    null,
         'consent_mode':                      null,
-        'consent_exempt_allowlist':          {}, // {events: [...], properties: [...]} added to the exempt defaults
         'property_blacklist':                [],
         'xhr_headers':                       {}, // { header: value, header2: value }
         'ignore_dnt':                        false,
@@ -12030,16 +12162,6 @@
         return {'data': encoded_data};
     };
 
-    /**
-     * @param {string} event_name
-     * @param {Object} properties
-     * @returns {Object|null} what's sent for the event before consent, or null if it isn't sent
-     */
-    MixpanelLib.prototype._exempt_event_properties = function(event_name, properties) {
-        var consent_exempt_allowlist = this.get_config('consent_exempt_allowlist');
-        return exemptEventProperties(event_name, properties, _.isObject(consent_exempt_allowlist) ? consent_exempt_allowlist : {});
-    };
-
     // internal method for handling track vs batch-enqueue logic
     MixpanelLib.prototype._track_or_batch = function(options, callback) {
         var truncated_data = _.truncate(options.data, 255);
@@ -12093,8 +12215,7 @@
      * To track link clicks or form submissions, see track_links() or track_forms().
      *
      * With consent_mode 'exempt', until an opt-in only anonymous page views, clicks, scrolls and page
-     * exits are sent (see consent_exempt_allowlist). The before_send_events hook doesn't run on them;
-     * on_track does, before the filter.
+     * exits are sent. The before_send_events hook doesn't run on them; on_track does, before the filter.
      *
      * @example
      * ```js
@@ -12210,7 +12331,7 @@
         // filtered here, before anything else sees the event; exempt sends skip before_send_events,
         // so no hook adds to it after this
         if (exempt_measurement) {
-            properties = this._exempt_event_properties(event_name, properties);
+            properties = exemptEventProperties(event_name, properties);
             if (!properties) {
                 callback(0);
                 return;
@@ -13014,9 +13135,6 @@
      *       // 'require_consent' or 'exempt'. opt_out_tracking_by_default applies only when
      *       // it's unset. Fixed at init.
      *       consent_mode: null
-     *
-     *       // extra events and properties consent_mode 'exempt' sends before consent
-     *       consent_exempt_allowlist: {events: [], properties: []}
      *
      *       // type of persistent store for super properties (cookie/
      *       // localStorage) if set to 'localStorage', any existing

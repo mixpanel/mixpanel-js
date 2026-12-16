@@ -27,7 +27,7 @@
     }
 
     var Config = {
-        LIB_VERSION: '2.87.0'
+        LIB_VERSION: '2.88.0-rc1'
     };
 
     // Window global names for async modules
@@ -1157,7 +1157,9 @@
         'chrome-lighthouse',
         'facebookexternal',
         'petalbot',
-        'pinterest',
+        // The Pinterest app also includes Pinterest in its browser user agent.
+        'pinterestbot',
+        'pinterest.com/bot.html',
         'screaming frog',
         'yahoo! slurp',
         'yandex',

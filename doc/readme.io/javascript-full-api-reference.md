@@ -993,9 +993,6 @@ The default config is:
       // it's unset. Fixed at init.
       consent_mode: null
 
-      // extra events and properties consent_mode 'exempt' sends before consent
-      consent_exempt_allowlist: {events: [], properties: []}
-
       // type of persistent store for super properties (cookie/
       // localStorage) if set to 'localStorage', any existing
       // mixpanel cookie value with the same persistence_name
@@ -1124,8 +1121,7 @@ frequently used Mixpanel function.
 To track link clicks or form submissions, see track_links() or track_forms().
 
 With consent_mode 'exempt', until an opt-in only anonymous page views, clicks, scrolls and page
-exits are sent (see consent_exempt_allowlist). The before_send_events hook doesn't run on them;
-on_track does, before the filter.
+exits are sent. The before_send_events hook doesn't run on them; on_track does, before the filter.
 
 ###### Parameters
 
@@ -1775,9 +1771,6 @@ mixpanel.people.unset(['gender', 'Company']);
 | <a id="property-batch_requests"></a> `batch_requests` | `boolean` | - |
 | <a id="property-batch_size"></a> `batch_size` | `number` | - |
 | <a id="property-cdn"></a> `cdn` | `string` | - |
-| <a id="property-consent_exempt_allowlist"></a> `consent_exempt_allowlist` | `object` | Events and properties sent before consent under consent_mode 'exempt', on top of the defaults. Whatever is added here is sent without consent. |
-| `consent_exempt_allowlist.events?` | `string`[] | - |
-| `consent_exempt_allowlist.properties?` | `string`[] | - |
 | <a id="property-consent_mode"></a> `consent_mode` | [`ConsentMode`](#consentmode) | - |
 | <a id="property-cookie_domain"></a> `cookie_domain` | `string` | - |
 | <a id="property-cookie_expiration-1"></a> `cookie_expiration` | `number` | - |

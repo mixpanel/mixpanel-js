@@ -298,8 +298,6 @@ export interface Config {
   opt_out_tracking_persistence_type: Persistence;
   opt_out_tracking_cookie_prefix: string;
   consent_mode: ConsentMode;
-  /** Events and properties sent before consent under consent_mode 'exempt', on top of the defaults. Whatever is added here is sent without consent. */
-  consent_exempt_allowlist: {events?: string[]; properties?: string[]};
   inapp_protocol: string;
   inapp_link_new_window: boolean;
   ignore_dnt: boolean;
