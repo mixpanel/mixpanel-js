@@ -3,7 +3,7 @@
 
     var Config = {
         DEBUG: false,
-        LIB_VERSION: '2.88.0-rc2'
+        LIB_VERSION: '2.88.0'
     };
 
     // Window global names for async modules
@@ -11,8 +11,8 @@
     var RECORDER_GLOBAL_NAME = '__mp_recorder';
 
     // Constants that are injected at build-time for the names of async modules.
-    var RECORDER_FILENAME = 'mixpanel-recorder-CnP624Vb.js';
-    var TARGETING_FILENAME = 'mixpanel-targeting-BkKOIghQ.js';
+    var RECORDER_FILENAME = 'mixpanel-recorder-CMMoOd9x.js';
+    var TARGETING_FILENAME = 'mixpanel-targeting-DuAs5wtc.js';
 
     // since es6 imports are static and we run unit tests from the console, window won't be defined when importing this file
     var win;
