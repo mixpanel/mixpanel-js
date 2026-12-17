@@ -2,7 +2,7 @@
 
 var Config = {
     DEBUG: false,
-    LIB_VERSION: '2.88.0-rc1'
+    LIB_VERSION: '2.88.0-rc2'
 };
 
 // Window global names for async modules
@@ -10,8 +10,8 @@ var TARGETING_GLOBAL_NAME = '__mp_targeting';
 var RECORDER_GLOBAL_NAME = '__mp_recorder';
 
 // Constants that are injected at build-time for the names of async modules.
-var RECORDER_FILENAME = 'mixpanel-recorder-C0l1dOBo.js';
-var TARGETING_FILENAME = 'mixpanel-targeting-BErIfUQA.js';
+var RECORDER_FILENAME = 'mixpanel-recorder-CnP624Vb.js';
+var TARGETING_FILENAME = 'mixpanel-targeting-BkKOIghQ.js';
 
 // since es6 imports are static and we run unit tests from the console, window won't be defined when importing this file
 var win;
@@ -5552,7 +5552,7 @@ FeatureFlagManager.prototype._loadedPersistenceIsStale = function() {
     return Date.now() - this._loadedPersistedAtMs >= this._loadedTtlMs;
 };
 
-FeatureFlagManager.prototype.getVariantSync = function(featureName, fallback) {
+FeatureFlagManager.prototype.getVariantSync = function(featureName, fallback, options) {
     if (this._loadedPersistenceIsStale()) {
         logger$8.log('Loaded persisted variants are past TTL so returning fallback for "' + featureName + '"');
         return withFallbackSource(fallback, FALLBACK_REASON_NOT_READY);
@@ -5566,7 +5566,7 @@ FeatureFlagManager.prototype.getVariantSync = function(featureName, fallback) {
         logger$8.log('No flag found: "' + featureName + '"');
         return withFallbackSource(fallback, FALLBACK_REASON_FLAG_NOT_FOUND);
     }
-    this.trackFeatureCheck(featureName, feature);
+    this.trackFeatureCheck(featureName, feature, EXPERIMENT_TYPE_FEATURE_FLAG, options);
     return feature;
 };
 
@@ -5653,7 +5653,7 @@ function isPresent(v) {
     return v !== undefined && v !== null;
 }
 
-FeatureFlagManager.prototype.trackFeatureCheck = function(featureName, feature, experimentType) {
+FeatureFlagManager.prototype.trackFeatureCheck = function(featureName, feature, experimentType, options) {
     if (feature['is_preview'] === true) {
         return;
     }
@@ -5696,6 +5696,11 @@ FeatureFlagManager.prototype.trackFeatureCheck = function(featureName, feature, 
     // Set by the visual-experiments module on visual exposures only.
     if (isPresent(feature['matched_url'])) {
         trackingProperties['$matched_url'] = feature['matched_url'];
+    }
+    // SDK-448: the Mixpanel OpenFeature provider passes
+    // options['openfeature_provider'] = true so the exposure can be attributed to it.
+    if (options && options['openfeature_provider'] === true) {
+        trackingProperties['$openfeature_provider'] = true;
     }
 
     this.track('$experiment_started', trackingProperties);

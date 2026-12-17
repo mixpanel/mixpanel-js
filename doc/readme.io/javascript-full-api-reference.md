@@ -1958,6 +1958,22 @@ Suppress this experiment's live changes while authoring a preview on the current
 
 ***
 
+<a id="flagsgetvariantoptions"></a>
+
+### FlagsGetVariantOptions
+
+Per-call options for `get_variant_sync`. Used by the Mixpanel OpenFeature
+provider to tag the `$experiment_started` exposure with
+`$openfeature_provider: true`.
+
+#### Properties
+
+| Property | Type |
+| ------ | ------ |
+| <a id="property-openfeature_provider"></a> `openfeature_provider?` | `boolean` |
+
+***
+
 <a id="flagsmanager"></a>
 
 ### FlagsManager
@@ -2015,7 +2031,7 @@ Suppress this experiment's live changes while authoring a preview on the current
 
 ##### get\_variant\_sync()
 
-> **get\_variant\_sync**(`featureName`, `fallback`): [`FlagsVariant`](#flagsvariant)
+> **get\_variant\_sync**(`featureName`, `fallback`, `options?`): [`FlagsVariant`](#flagsvariant)
 
 ###### Parameters
 
@@ -2023,6 +2039,7 @@ Suppress this experiment's live changes while authoring a preview on the current
 | ------ | ------ |
 | `featureName` | `string` |
 | `fallback` | [`FlagsVariant`](#flagsvariant) |
+| `options?` | [`FlagsGetVariantOptions`](#flagsgetvariantoptions) |
 
 ###### Returns
 
