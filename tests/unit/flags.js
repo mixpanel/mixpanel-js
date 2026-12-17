@@ -239,6 +239,59 @@ describe(`FeatureFlagManager`, function () {
     });
   });
 
+  describe(`getVariantSync $openfeature_provider marker (SDK-448)`, function () {
+    beforeEach(async function () {
+      await flagManager.init();
+    });
+
+    it(`adds $openfeature_provider to the exposure when options set openfeature_provider`, function () {
+      const result = flagManager.getVariantSync(
+        `deepThoughtAnswerExperiment`,
+        { key: `deepThoughtAnswerExperiment`, value: `fallback` },
+        { openfeature_provider: true }
+      );
+
+      expect(result.value).to.equal(`42`);
+      expect(result).to.not.have.property(`openfeature_provider`);
+      expect(initOptions.trackingFunc).to.have.been.calledOnce;
+      const [eventName, properties] = initOptions.trackingFunc.firstCall.args;
+      expect(eventName).to.equal(`$experiment_started`);
+      expect(properties[`Experiment name`]).to.equal(`deepThoughtAnswerExperiment`);
+      expect(properties[`$openfeature_provider`]).to.equal(true);
+    });
+
+    it(`omits $openfeature_provider from the exposure without options`, function () {
+      flagManager.getVariantSync(`deepThoughtAnswerExperiment`, { key: `fallback`, value: `fallback` });
+
+      expect(initOptions.trackingFunc).to.have.been.calledOnce;
+      const [eventName, properties] = initOptions.trackingFunc.firstCall.args;
+      expect(eventName).to.equal(`$experiment_started`);
+      expect(properties).to.not.have.property(`$openfeature_provider`);
+    });
+
+    it(`ignores openfeature_provider set on the fallback object`, function () {
+      flagManager.getVariantSync(`deepThoughtAnswerExperiment`, {
+        key: `fallback`,
+        value: `fallback`,
+        openfeature_provider: true,
+      });
+
+      expect(initOptions.trackingFunc).to.have.been.calledOnce;
+      const [, properties] = initOptions.trackingFunc.firstCall.args;
+      expect(properties).to.not.have.property(`$openfeature_provider`);
+    });
+
+    it(`does not fire an exposure when the flag is missing, even with the marker`, function () {
+      const fallback = { key: `missingFlag`, value: `fallback` };
+      const result = flagManager.getVariantSync(`missingFlag`, fallback, { openfeature_provider: true });
+
+      expect(initOptions.trackingFunc).to.not.have.been.called;
+      expect(result.value).to.equal(`fallback`);
+      expect(result.fallback_reason).to.equal(`FLAG_NOT_FOUND`);
+      expect(result).to.not.have.property(`openfeature_provider`);
+    });
+  });
+
   describe(`trackFeatureCheck`, function () {
     beforeEach(function () {
       // trackedFeatures is normally created by init(); set it here so we can
