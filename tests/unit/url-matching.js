@@ -9,8 +9,8 @@ describe(`urlTargetMatches`, function () {
   jsdomSetup({
     url: `http://localhost/`,
     reImportModules: [
-      `../../src/window`,
-      `../../src/url-matching`,
+      `../../src/utils/window`,
+      `../../src/utils/url-matching`,
     ],
     beforeCallback: (modules) => {
       urlTargetMatches = modules[1].urlTargetMatches;
@@ -90,8 +90,8 @@ describe(`urlMatchesRegexList`, function() {
   jsdomSetup({
     url: `http://localhost/`,
     reImportModules: [
-      `../../src/window`,
-      `../../src/url-matching`,
+      `../../src/utils/window`,
+      `../../src/utils/url-matching`,
     ],
     beforeCallback: (modules) => {
       urlMatchesRegexList = modules[1].urlMatchesRegexList;

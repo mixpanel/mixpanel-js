@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { LinkTracker } from '../../src/dom-trackers';
-import { window } from '../../src/window';
+import { window } from '../../src/utils/window';
 
 describe(`LinkTracker`, function() {
   let clock;

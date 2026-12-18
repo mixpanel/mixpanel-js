@@ -1,5 +1,5 @@
 import { _, console_with_prefix, generateTraceparent, NOOP_FUNC, safewrapClass } from '../utils'; // eslint-disable-line camelcase
-import { window } from '../window';
+import { window } from '../utils/window';
 import { Config, TARGETING_GLOBAL_NAME } from '../config';
 import {
     getTargetingPromise
@@ -656,7 +656,7 @@ FeatureFlagManager.prototype._loadedPersistenceIsStale = function() {
     return Date.now() - this._loadedPersistedAtMs >= this._loadedTtlMs;
 };
 
-FeatureFlagManager.prototype.getVariantSync = function(featureName, fallback) {
+FeatureFlagManager.prototype.getVariantSync = function(featureName, fallback, options) {
     if (this._loadedPersistenceIsStale()) {
         logger.log('Loaded persisted variants are past TTL so returning fallback for "' + featureName + '"');
         return withFallbackSource(fallback, FALLBACK_REASON_NOT_READY);
@@ -670,7 +670,7 @@ FeatureFlagManager.prototype.getVariantSync = function(featureName, fallback) {
         logger.log('No flag found: "' + featureName + '"');
         return withFallbackSource(fallback, FALLBACK_REASON_FLAG_NOT_FOUND);
     }
-    this.trackFeatureCheck(featureName, feature);
+    this.trackFeatureCheck(featureName, feature, EXPERIMENT_TYPE_FEATURE_FLAG, options);
     return feature;
 };
 
@@ -757,7 +757,7 @@ function isPresent(v) {
     return v !== undefined && v !== null;
 }
 
-FeatureFlagManager.prototype.trackFeatureCheck = function(featureName, feature, experimentType) {
+FeatureFlagManager.prototype.trackFeatureCheck = function(featureName, feature, experimentType, options) {
     if (feature['is_preview'] === true) {
         return;
     }
@@ -800,6 +800,11 @@ FeatureFlagManager.prototype.trackFeatureCheck = function(featureName, feature, 
     // Set by the visual-experiments module on visual exposures only.
     if (isPresent(feature['matched_url'])) {
         trackingProperties['$matched_url'] = feature['matched_url'];
+    }
+    // SDK-448: the Mixpanel OpenFeature provider passes
+    // options['openfeature_provider'] = true so the exposure can be attributed to it.
+    if (options && options['openfeature_provider'] === true) {
+        trackingProperties['$openfeature_provider'] = true;
     }
 
     this.track('$experiment_started', trackingProperties);

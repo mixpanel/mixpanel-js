@@ -4,8 +4,8 @@ import localStorage from 'localStorage';
 import sinon from 'sinon';
 
 import { acquireLockForPid } from './test-utils/lock';
-import { SharedLock } from '../../src/shared-lock';
-import { NpoPromise } from '../../src/promise-polyfill';
+import { SharedLock } from '../../src/storage/shared-lock';
+import { NpoPromise } from '../../src/utils/promise-polyfill';
 
 const START_TIME = 200000;
 const TIMEOUT_MS = 1000;

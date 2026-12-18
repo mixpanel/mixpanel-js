@@ -1,7 +1,7 @@
 /* eslint camelcase: "off" */
 
 import { console_with_prefix, safewrapClass } from '../utils'; // eslint-disable-line camelcase
-import { window } from '../window';
+import { window } from '../utils/window';
 
 var logger = console_with_prefix('visual-experiments');
 

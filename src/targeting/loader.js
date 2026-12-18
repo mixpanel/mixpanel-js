@@ -1,4 +1,4 @@
-import { window } from '../window';
+import { window } from '../utils/window';
 import { TARGETING_GLOBAL_NAME } from '../config';
 
 /**

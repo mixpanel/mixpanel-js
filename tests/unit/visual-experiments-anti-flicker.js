@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { window } from '../../src/window';
+import { window } from '../../src/utils/window';
 
 import jsdomSetup from './jsdom-setup';
 import { AntiFlickerController } from '../../src/visual-experiments/anti-flicker';
@@ -12,7 +12,7 @@ describe(`anti-flicker (browser)`, function() {
   let controller;
 
   jsdomSetup({
-    reImportModules: [`../../src/window`, `../../src/visual-experiments/anti-flicker`],
+    reImportModules: [`../../src/utils/window`, `../../src/visual-experiments/anti-flicker`],
     beforeCallback: modules => {
       AntiFlicker = modules[1].AntiFlickerController;
     },
@@ -125,7 +125,7 @@ describe(`anti-flicker (browser)`, function() {
 
 describe(`anti-flicker (non-browser)`, function() {
   it(`hide()/reveal() no-op without a real document and never throw`, function() {
-    // The top-level import binds to the src/window stub: document.createElement
+    // The top-level import binds to the src/utils/window stub: document.createElement
     // returns {} and there is no documentElement, so hide() must bail out.
     expect(window[`document`].documentElement).to.equal(undefined);
     const controller = new AntiFlickerController(3000);

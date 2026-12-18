@@ -1,6 +1,6 @@
 /* eslint camelcase: "off" */
 
-import { _ } from './utils'; // eslint-disable-line camelcase
+import { _ } from './index'; // eslint-disable-line camelcase
 import { window } from './window';
 
 // URL matching shared across the SDK. It holds two matchers with different

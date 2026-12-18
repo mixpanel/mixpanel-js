@@ -2,7 +2,7 @@
  * @typedef {import('../index').RecordPrivacyConfig} RecordPrivacyConfig
  */
 
-import { window } from '../window';
+import { window } from '../utils/window';
 import { EventType, getRecordConsolePlugin, IncrementalSource } from './rrweb-entrypoint';
 import { MAX_RECORDING_MS, MAX_VALUE_FOR_MIN_RECORDING_MS, console_with_prefix, NOOP_FUNC, _, localStorageSupported, getLocalStorage, canUseCompressionStream, navigator, userAgent, windowOpera} from '../utils'; // eslint-disable-line camelcase
 import { IDBStorageWrapper } from '../storage/indexed-db';
@@ -11,7 +11,7 @@ import {
     RECORDING_EVENTS_STORE_NAME,
     RECORDER_VERSION_DATA
 } from './idb-config';
-import { RequestBatcher } from '../request-batcher';
+import { RequestBatcher } from '../transport/request-batcher';
 
 import { Config } from '../config';
 import { RECORD_ENQUEUE_THROTTLE_MS, validateAllowedOrigins } from './utils';
@@ -60,7 +60,7 @@ function isUserEvent(ev) {
 /**
  * @typedef {Object} SessionRecordingOptions
  * @property {Object} [options.mixpanelInstance] - reference to the core MixpanelLib
- * @property {import('../consent-gate').ConsentGate} options.consentGate - what the recording asks
+ * @property {import('../consent/gate').ConsentGate} options.consentGate - what the recording asks
  * before it stores or sends
  * @property {String} [options.replayId] - unique uuid for a single replay
  * @property {Function} [options.onIdleTimeout] - callback when a recording reaches idle timeout

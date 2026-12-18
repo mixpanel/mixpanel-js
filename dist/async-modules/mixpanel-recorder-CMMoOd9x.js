@@ -27,7 +27,7 @@
     }
 
     var Config = {
-        LIB_VERSION: '2.87.0'
+        LIB_VERSION: '2.88.0'
     };
     var RECORDER_GLOBAL_NAME = '__mp_recorder';
 
@@ -19839,7 +19839,9 @@
         'chrome-lighthouse',
         'facebookexternal',
         'petalbot',
-        'pinterest',
+        // The Pinterest app also includes Pinterest in its browser user agent.
+        'pinterestbot',
+        'pinterest.com/bot.html',
         'screaming frog',
         'yahoo! slurp',
         'yandex',
@@ -20820,13 +20822,25 @@
                         openRequest['transaction']['abort']();
                         return;
                     }
-                    var db = ev.target.result;
-
-                    storeNamesInDb.forEach(function (storeName) {
-                        if (!db.objectStoreNames.contains(storeName)) {
-                            db.createObjectStore(storeName);
+                    try {
+                        var db = openRequest.result || (ev.target && ev.target.result);
+                        if (!db) {
+                            throw new Error('IndexedDB database unavailable during upgrade');
                         }
-                    });
+
+                        storeNamesInDb.forEach(function (storeName) {
+                            if (!db.objectStoreNames.contains(storeName)) {
+                                db.createObjectStore(storeName);
+                            }
+                        });
+                    } catch (err) {
+                        reject(err);
+                        try {
+                            openRequest['transaction']['abort']();
+                        } catch (abortErr) {
+                            return;
+                        }
+                    }
                 };
             });
         };
@@ -22837,7 +22851,7 @@
     /**
      * @typedef {Object} SessionRecordingOptions
      * @property {Object} [options.mixpanelInstance] - reference to the core MixpanelLib
-     * @property {import('../consent-gate').ConsentGate} options.consentGate - what the recording asks
+     * @property {import('../consent/gate').ConsentGate} options.consentGate - what the recording asks
      * before it stores or sends
      * @property {String} [options.replayId] - unique uuid for a single replay
      * @property {Function} [options.onIdleTimeout] - callback when a recording reaches idle timeout
@@ -23616,6 +23630,7 @@
 
         this.activeRecording = null;
         this.stopRecordingInProgress = false;
+        this._stopCount = 0;
     };
 
     MixpanelRecorder.prototype.startRecording = function(options) {
@@ -23667,6 +23682,7 @@
     MixpanelRecorder.prototype.stopRecording = function() {
         // Prevents activeSerializedRecording from being reused when stopping the recording.
         this.stopRecordingInProgress = true;
+        this._stopCount++;
         return this._stopCurrentRecording(false, true).then(function() {
             return this.recordingRegistry.clearActiveRecording();
         }.bind(this)).then(function() {
@@ -23695,9 +23711,13 @@
             return PromisePolyfill.resolve(null);
         }
 
+        var stopCount = this._stopCount;
         return this.recordingRegistry.getActiveRecording()
             .then(function (activeSerializedRecording) {
-                if (activeSerializedRecording && !this.stopRecordingInProgress) {
+                if (this._stopCount !== stopCount) {
+                    logger.log('Recording stopped while resuming, skipping resumeRecording.');
+                    return null;
+                } else if (activeSerializedRecording && !this.stopRecordingInProgress) {
                     return this.startRecording({activeSerializedRecording: activeSerializedRecording});
                 } else if (startNewIfInactive) {
                     return this.startRecording({shouldStopBatcher: false});

@@ -8,7 +8,7 @@ describe(`consent gate`, function() {
   let gates;
 
   jsdomSetup({
-    reImportModules: [`../../src/window`, `../../src/utils`, `../../src/consent-gate`],
+    reImportModules: [`../../src/utils/window`, `../../src/utils`, `../../src/consent/gate`],
     beforeCallback: modules => {
       gates = modules[2];
     },

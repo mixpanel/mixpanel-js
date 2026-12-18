@@ -16,7 +16,7 @@
  * settings are fetched before consent
  */
 
-import { console } from './utils';
+import { console } from '../utils';
 
 /**
  * @param {function(string): boolean} allowsFunc whether consent allows 'api_calls', 'send',

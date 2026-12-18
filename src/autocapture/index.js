@@ -1,12 +1,12 @@
 import { _, document, EV_MP_LOCATION_CHANGE, safewrap, safewrapClass } from '../utils';
-import { urlMatchesRegexList } from '../url-matching';
-import { window } from '../window';
+import { urlMatchesRegexList } from '../utils/url-matching';
+import { window } from '../utils/window';
 import {
     getPolyfillScrollEndFunction, getPropsForDOMEvent, logger, minDOMApisSupported,
     EV_CHANGE, EV_CLICK, EV_LOAD,
     EV_SCROLL, EV_SCROLLEND, EV_SUBMIT, EV_VISIBILITYCHANGE
 } from './utils';
-import { ensureLocationChangeListeners } from '../navigation';
+import { ensureLocationChangeListeners } from '../utils/navigation';
 import { RageClickTracker } from './rageclick';
 import { DeadClickTracker, DEFAULT_DEAD_CLICK_TIMEOUT_MS } from './deadclick';
 

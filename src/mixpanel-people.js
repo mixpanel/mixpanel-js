@@ -21,7 +21,7 @@ _.extend(MixpanelPeople.prototype, apiActions);
 
 /**
  * @param {Object} mixpanel_instance
- * @param {import('./consent-gate').ConsentGate} consentGate
+ * @param {import('./consent/gate').ConsentGate} consentGate
  */
 MixpanelPeople.prototype._init = function(mixpanel_instance, consentGate) {
     this._mixpanel = mixpanel_instance;

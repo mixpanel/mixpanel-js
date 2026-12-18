@@ -298,8 +298,6 @@ export interface Config {
   opt_out_tracking_persistence_type: Persistence;
   opt_out_tracking_cookie_prefix: string;
   consent_mode: ConsentMode;
-  /** Events and properties sent before consent under consent_mode 'exempt', on top of the defaults. Whatever is added here is sent without consent. */
-  consent_exempt_allowlist: {events?: string[]; properties?: string[]};
   inapp_protocol: string;
   inapp_link_new_window: boolean;
   ignore_dnt: boolean;
@@ -456,6 +454,15 @@ export interface FlagsUpdateContextOptions {
   replace?: boolean;
 }
 
+/**
+ * Per-call options for `get_variant_sync`. Used by the Mixpanel OpenFeature
+ * provider to tag the `$experiment_started` exposure with
+ * `$openfeature_provider: true`.
+ */
+export interface FlagsGetVariantOptions {
+  openfeature_provider?: boolean;
+}
+
 export interface FlagsManager {
   are_flags_ready(): boolean;
   load_flags(): Promise<void>;
@@ -463,7 +470,11 @@ export interface FlagsManager {
     featureName: string,
     fallback: FlagsVariant
   ): Promise<FlagsVariant>;
-  get_variant_sync(featureName: string, fallback: FlagsVariant): FlagsVariant;
+  get_variant_sync(
+    featureName: string,
+    fallback: FlagsVariant,
+    options?: FlagsGetVariantOptions
+  ): FlagsVariant;
   get_variant_value(featureName: string, fallbackValue: any): Promise<any>;
   get_variant_value_sync(featureName: string, fallbackValue: any): any;
   get_all_variants(): Promise<Map<string, FlagsVariant>>;

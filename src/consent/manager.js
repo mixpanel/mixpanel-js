@@ -7,17 +7,17 @@
  * ConsentDecisions under the other modes.
  */
 
-import { _ } from './utils';
+import { _ } from '../utils';
 import {
     CAPABILITIES,
     CONSENT_MODES,
     CONSENT_STATES,
     CONSENT_MODE_NO_CONSENT_REQUIRED,
     resolveConsentMode
-} from './consent-modes';
-import { buildConsentGate } from './consent-gate';
+} from './modes';
+import { buildConsentGate } from './gate';
 import { OptOutFlagDecisions } from './opt-out-flag-decisions';
-import { ConsentDecisions } from './consent-decisions';
+import { ConsentDecisions } from './decisions';
 
 /**
  * The answers that are the same in every state a mode can reach, which allows() gives without

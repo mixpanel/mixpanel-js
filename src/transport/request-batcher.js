@@ -1,7 +1,7 @@
-import { Config } from './config';
-import { Promise } from './promise-polyfill';
+import { Config } from '../config';
+import { Promise } from '../utils/promise-polyfill';
 import { RequestQueue } from './request-queue';
-import { console_with_prefix, isOnline, _ } from './utils'; // eslint-disable-line camelcase
+import { console_with_prefix, isOnline, _ } from '../utils'; // eslint-disable-line camelcase
 
 // maximum interval between request retries after exponential backoff
 var MAX_RETRY_INTERVAL_MS = 10 * 60 * 1000; // 10 minutes

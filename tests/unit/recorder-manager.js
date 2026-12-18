@@ -1,7 +1,7 @@
 import { expect } from "chai";
 import sinon from "sinon";
 import { RecorderManager } from "../../src/recorder-manager";
-import { window } from "../../src/window";
+import { window } from "../../src/utils/window";
 import { RECORDER_GLOBAL_NAME, TARGETING_GLOBAL_NAME, RECORDER_FILENAME, TARGETING_FILENAME } from "../../src/config";
 import { ALLOW_ALL_CONSENT_GATE } from "./test-utils/consent-gate";
 
@@ -305,6 +305,50 @@ describe(`RecorderManager`, function() {
         await manager.checkAndStartSessionRecording(true);
 
         expect(loadExtraBundleStub.calledOnce).to.be.true;
+      });
+    });
+
+    describe(`stop while the recorder bundle loads`, function() {
+      let bundleCallbacks;
+      let resumeRecording;
+
+      beforeEach(function() {
+        bundleCallbacks = [];
+        resumeRecording = sinon.stub();
+        loadExtraBundleStub.callsFake((_src, callback) => {
+          bundleCallbacks.push(callback);
+        });
+      });
+
+      function finishBundleLoad(index) {
+        window[RECORDER_GLOBAL_NAME] = sinon.stub().returns({ 'resumeRecording': resumeRecording });
+        bundleCallbacks[index]();
+      }
+
+      it(`does not start a recording stopped before the bundle loaded`, async function() {
+        const manager = createManagerWithOpts({ libBasePath: `/base/` });
+
+        const started = manager.checkAndStartSessionRecording(true);
+        manager.stopSessionRecording();
+        finishBundleLoad(0);
+        await started;
+
+        expect(resumeRecording.called).to.be.false;
+        expect(manager.getRecorder()).to.be.null;
+      });
+
+      it(`starts a recording requested again after the stop`, async function() {
+        const manager = createManagerWithOpts({ libBasePath: `/base/` });
+
+        const first = manager.checkAndStartSessionRecording(true);
+        manager.stopSessionRecording();
+        const second = manager.checkAndStartSessionRecording(true);
+        finishBundleLoad(0);
+        bundleCallbacks[1]();
+        await Promise.all([first, second]);
+
+        expect(resumeRecording.calledOnce).to.be.true;
+        expect(resumeRecording.firstCall.args[0]).to.be.true;
       });
     });
 

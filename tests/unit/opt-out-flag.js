@@ -39,7 +39,7 @@ describe(`opt-out flag`, function() {
   let _window, _, gdpr;
 
   jsdomSetup({
-    reImportModules: [`../../src/window`, `../../src/utils`, `../../src/opt-out-flag`],
+    reImportModules: [`../../src/utils/window`, `../../src/utils`, `../../src/consent/opt-out-flag`],
     beforeCallback: modules => {
       [_window, _, gdpr] = modules;
       window.localStorage.clear();

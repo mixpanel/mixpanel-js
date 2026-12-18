@@ -12,7 +12,7 @@ describe(`visual-experiments engine`, function() {
     // requestAnimationFrame is only present in jsdom under pretendToBeVisual, and
     // the engine now requires it (see VisualChangeEngine supported()).
     pretendToBeVisual: true,
-    reImportModules: [`../../src/window`, `../../src/visual-experiments/engine`],
+    reImportModules: [`../../src/utils/window`, `../../src/visual-experiments/engine`],
     beforeCallback: modules => {
       VisualChangeEngine = modules[1].VisualChangeEngine;
       engine = new VisualChangeEngine();
@@ -193,15 +193,91 @@ describe(`visual-experiments engine`, function() {
       expect(document.getElementById(`a`).getAttribute(`href`)).to.equal(`/original`);
     });
 
-    it(`refuses srcdoc and data:text/html`, function() {
-      document.body.innerHTML = `<iframe id="f"></iframe>`;
+    it(`refuses data: URLs other than images, and non-web schemes`, function() {
+      document.body.innerHTML = `<a id="a" href="/original">x</a><img id="i" src="/original.png">`;
       engine.applyVisualChanges([
-        { type: `setAttribute`, selector: `#f`, attribute: `srcdoc`, value: `<script>1</script>` },
-        { type: `setAttribute`, selector: `#f`, attribute: `src`, value: `data:text/html,<script>1</script>` },
+        { type: `setAttribute`, selector: `#i`, attribute: `src`, value: `data:text/html,<script>1</script>` },
+        { type: `setAttribute`, selector: `#a`, attribute: `href`, value: `data:text/html,<script>1</script>` },
+        { type: `setAttribute`, selector: `#a`, attribute: `href`, value: `vbscript:msgbox(1)` },
+        { type: `setAttribute`, selector: `#a`, attribute: `href`, value: `file:///etc/passwd` },
       ]);
-      const f = document.getElementById(`f`);
-      expect(f.hasAttribute(`srcdoc`)).to.be.false;
-      expect(f.hasAttribute(`src`)).to.be.false;
+      expect(document.getElementById(`i`).getAttribute(`src`)).to.equal(`/original.png`);
+      expect(document.getElementById(`a`).getAttribute(`href`)).to.equal(`/original`);
+    });
+
+    it(`refuses a srcset with any unsafe candidate`, function() {
+      document.body.innerHTML = `<img id="i" srcset="/a.png 1x">`;
+      engine.applyVisualChanges([
+        { type: `setAttribute`, selector: `#i`, attribute: `srcset`, value: `/b.png 1x, javascript:alert(1) 2x` },
+      ]);
+      expect(document.getElementById(`i`).getAttribute(`srcset`)).to.equal(`/a.png 1x`);
+    });
+
+    [
+      `/b.png 1x,javascript:alert(1) 2x`,
+      `/b.png, javascript:alert(1)`,
+      `,javascript:alert(1)`,
+      `/b.png calc(1,2) 1x, javascript:alert(1) 2x`,
+    ].forEach(value => {
+      it(`refuses the srcset "${value}"`, function() {
+        document.body.innerHTML = `<img id="i" srcset="/a.png 1x">`;
+        engine.applyVisualChanges([{ type: `setAttribute`, selector: `#i`, attribute: `srcset`, value }]);
+        expect(document.getElementById(`i`).getAttribute(`srcset`)).to.equal(`/a.png 1x`);
+      });
+    });
+
+    it(`allows a srcset URL that contains commas`, function() {
+      document.body.innerHTML = `<img id="i">`;
+      const value = `https://cdn.test/image,format:webp,w:400 1x, https://cdn.test/image,format:webp,w:800 2x`;
+      engine.applyVisualChanges([{ type: `setAttribute`, selector: `#i`, attribute: `srcset`, value }]);
+      expect(document.getElementById(`i`).getAttribute(`srcset`)).to.equal(value);
+    });
+
+    it(`allows mailto: and tel: links and image srcsets`, function() {
+      document.body.innerHTML = `<a id="m">x</a><a id="t">x</a><img id="i">`;
+      engine.applyVisualChanges([
+        { type: `setAttribute`, selector: `#m`, attribute: `href`, value: `mailto:a@b.test` },
+        { type: `setAttribute`, selector: `#t`, attribute: `href`, value: `tel:+15550100` },
+        { type: `setAttribute`, selector: `#i`, attribute: `srcset`, value: `/a.png 1x, https://cdn.test/a@2x.png 2x` },
+      ]);
+      expect(document.getElementById(`m`).getAttribute(`href`)).to.equal(`mailto:a@b.test`);
+      expect(document.getElementById(`t`).getAttribute(`href`)).to.equal(`tel:+15550100`);
+      expect(document.getElementById(`i`).getAttribute(`srcset`)).to.equal(`/a.png 1x, https://cdn.test/a@2x.png 2x`);
+    });
+
+    it(`refuses attributes outside the allowlist`, function() {
+      document.body.innerHTML = `<form id="f" action="/login"><input id="p" type="password" name="pw"><button id="b">Go</button></form>`;
+      engine.applyVisualChanges([
+        { type: `setAttribute`, selector: `#f`, attribute: `action`, value: `https://evil.test/collect` },
+        { type: `setAttribute`, selector: `#p`, attribute: `type`, value: `text` },
+        { type: `setAttribute`, selector: `#p`, attribute: `name`, value: `other` },
+        { type: `setAttribute`, selector: `#b`, attribute: `formaction`, value: `https://evil.test/collect` },
+        { type: `setAttribute`, selector: `#b`, attribute: `id`, value: `renamed` },
+      ]);
+      expect(document.getElementById(`f`).getAttribute(`action`)).to.equal(`/login`);
+      expect(document.getElementById(`p`).getAttribute(`type`)).to.equal(`password`);
+      expect(document.getElementById(`p`).getAttribute(`name`)).to.equal(`pw`);
+      expect(document.getElementById(`b`).hasAttribute(`formaction`)).to.be.false;
+    });
+
+    it(`allows href and src only on the elements that use them`, function() {
+      document.body.innerHTML = `<div id="d"></div><x-link id="c"></x-link>`;
+      engine.applyVisualChanges([
+        { type: `setAttribute`, selector: `#d`, attribute: `href`, value: `/x` },
+        { type: `setAttribute`, selector: `#d`, attribute: `src`, value: `/x.png` },
+        { type: `setAttribute`, selector: `#c`, attribute: `href`, value: `/x` },
+      ]);
+      expect(document.getElementById(`d`).hasAttribute(`href`)).to.be.false;
+      expect(document.getElementById(`d`).hasAttribute(`src`)).to.be.false;
+      expect(document.getElementById(`c`).hasAttribute(`href`)).to.be.false;
+    });
+
+    it(`refuses a value that is not a string`, function() {
+      document.body.innerHTML = `<div id="d" title="original"></div>`;
+      engine.applyVisualChanges([
+        { type: `setAttribute`, selector: `#d`, attribute: `title`, value: 5 },
+      ]);
+      expect(document.getElementById(`d`).getAttribute(`title`)).to.equal(`original`);
     });
 
     it(`still allows safe attributes and URLs`, function() {
@@ -225,6 +301,166 @@ describe(`visual-experiments engine`, function() {
       expect(a.getAttribute(`href`)).to.equal(`/safe`);
       expect(a.getAttribute(`rel`)).to.equal(`nofollow`);
       expect(a.hasAttribute(`onclick`)).to.be.false;
+    });
+  });
+
+  describe(`blocked elements`, function() {
+    const allTypes = selector => [
+      { type: `setText`, selector, value: `alert(1)` },
+      { type: `setAttribute`, selector, attribute: `title`, value: `x` },
+      { type: `setAttributes`, selector, attributes: { 'data-x': `1` } },
+      { type: `setStyle`, selector, property: `color`, value: `red` },
+      { type: `setClasses`, selector, add: [`added`] },
+      { type: `hide`, selector },
+    ];
+
+    [`script`, `style`, `template`].forEach(tag => {
+      it(`refuses every mutation type on <${tag}>`, function() {
+        document.body.innerHTML = `<${tag} id="t"></${tag}>`;
+        const el = document.getElementById(`t`);
+        const before = el.outerHTML;
+        engine.applyVisualChanges(allTypes(`#t`));
+        expect(el.outerHTML).to.equal(before);
+      });
+    });
+
+    [`iframe`, `object`, `embed`].forEach(tag => {
+      it(`applies only setStyle and hide on <${tag}>`, function() {
+        document.body.innerHTML = `<${tag} id="t" class="orig"></${tag}>`;
+        const el = document.getElementById(`t`);
+        engine.applyVisualChanges([
+          { type: `setText`, selector: `#t`, value: `fallback` },
+          { type: `setAttribute`, selector: `#t`, attribute: `title`, value: `x` },
+          { type: `setAttributes`, selector: `#t`, attributes: { 'data-x': `1` } },
+          { type: `setClasses`, selector: `#t`, add: [`added`] },
+          { type: `setStyle`, selector: `#t`, property: `color`, value: `red` },
+          { type: `hide`, selector: `#t` },
+        ]);
+        expect(el.style.color).to.equal(`red`);
+        expect(el.style.display).to.equal(`none`);
+        expect(el.textContent).to.equal(``);
+        expect(el.hasAttribute(`title`)).to.be.false;
+        expect(el.hasAttribute(`data-x`)).to.be.false;
+        expect(el.className).to.equal(`orig`);
+
+        engine.revertVisualChanges();
+        expect(el.style.color).to.equal(``);
+        expect(el.style.display).to.equal(``);
+      });
+    });
+
+    it(`cannot change the source of an embedded document`, function() {
+      document.body.innerHTML = `<iframe id="f" src="/embed"></iframe><object id="o" data="/a.pdf"></object>`;
+      engine.applyVisualChanges([
+        { type: `setAttribute`, selector: `#f`, attribute: `src`, value: `https://evil.test/` },
+        { type: `setAttribute`, selector: `#f`, attribute: `srcdoc`, value: `<script>1</script>` },
+        { type: `setAttribute`, selector: `#o`, attribute: `data`, value: `https://evil.test/x.swf` },
+      ]);
+      expect(document.getElementById(`f`).getAttribute(`src`)).to.equal(`/embed`);
+      expect(document.getElementById(`f`).hasAttribute(`srcdoc`)).to.be.false;
+      expect(document.getElementById(`o`).getAttribute(`data`)).to.equal(`/a.pdf`);
+    });
+
+    it(`cannot turn a JSON script block into a running script`, function() {
+      document.body.innerHTML = `<script id="ld" type="application/ld+json">{"@type":"Thing"}</script>`;
+      engine.applyVisualChanges([
+        { type: `setAttribute`, selector: `#ld`, attribute: `type`, value: `text/javascript` },
+        { type: `setAttribute`, selector: `#ld`, attribute: `src`, value: `https://evil.test/x.js` },
+        { type: `setText`, selector: `#ld`, value: `window.__pwned = true` },
+      ]);
+      const ld = document.getElementById(`ld`);
+      expect(ld.getAttribute(`type`)).to.equal(`application/ld+json`);
+      expect(ld.hasAttribute(`src`)).to.be.false;
+      expect(ld.textContent).to.equal(`{"@type":"Thing"}`);
+    });
+
+    it(`leaves <base>, <link>, <meta> and <style> in the head unchanged`, function() {
+      document.head.innerHTML = `<base id="b" href="https://site.test/">` +
+        `<link id="l" rel="stylesheet" href="/site.css">` +
+        `<meta id="m" http-equiv="refresh" content="300">` +
+        `<style id="s">body { color: black; }</style>`;
+      engine.applyVisualChanges([
+        { type: `setAttribute`, selector: `#b`, attribute: `href`, value: `https://evil.test/` },
+        { type: `setAttribute`, selector: `#l`, attribute: `href`, value: `https://evil.test/leak.css` },
+        { type: `setAttributes`, selector: `#m`, attributes: { content: `0;url=https://evil.test/` } },
+        { type: `setText`, selector: `#s`, value: `input[value^="a"] { background: url(https://evil.test/a); }` },
+      ]);
+      expect(document.getElementById(`b`).getAttribute(`href`)).to.equal(`https://site.test/`);
+      expect(document.getElementById(`l`).getAttribute(`href`)).to.equal(`/site.css`);
+      expect(document.getElementById(`m`).getAttribute(`content`)).to.equal(`300`);
+      expect(document.getElementById(`s`).textContent).to.equal(`body { color: black; }`);
+    });
+
+    [`head`, `html`].forEach(selector => {
+      it(`cannot remove the base URL and stylesheets with a text change on <${selector}>`, function() {
+        document.head.innerHTML = `<base href="https://site.test/app/">` +
+          `<link rel="stylesheet" href="/site.css"><style>body { color: black; }</style>`;
+        document.body.innerHTML = `<a id="a" href="page">x</a>`;
+        const before = document.documentElement.outerHTML;
+        engine.applyVisualChanges([{ type: `setText`, selector, value: `x` }]);
+        expect(document.documentElement.outerHTML).to.equal(before);
+        expect(document.baseURI).to.equal(`https://site.test/app/`);
+        expect(document.getElementById(`a`).href).to.equal(`https://site.test/app/page`);
+      });
+    });
+
+    it(`refuses every mutation type on <head>`, function() {
+      document.head.innerHTML = `<base href="https://site.test/app/">`;
+      const before = document.head.outerHTML;
+      engine.applyVisualChanges(allTypes(`head`));
+      expect(document.head.outerHTML).to.equal(before);
+    });
+
+    it(`still applies classes, styles and attributes on <html>`, function() {
+      engine.applyVisualChanges([
+        { type: `setClasses`, selector: `html`, add: [`variant`] },
+        { type: `setStyle`, selector: `html`, property: `color`, value: `red` },
+        { type: `setAttribute`, selector: `html`, attribute: `data-variant`, value: `b` },
+      ]);
+      const root = document.documentElement;
+      expect(root.classList.contains(`variant`)).to.be.true;
+      expect(root.style.color).to.equal(`red`);
+      expect(root.getAttribute(`data-variant`)).to.equal(`b`);
+
+      engine.revertVisualChanges();
+      expect(root.classList.contains(`variant`)).to.be.false;
+      expect(root.style.color).to.equal(``);
+      expect(root.hasAttribute(`data-variant`)).to.be.false;
+    });
+
+    it(`refuses a blocked element that a broad selector also matches, and applies the rest`, function() {
+      document.body.innerHTML = `<p class="x">a</p><script class="x" type="application/json">{}</script>`;
+      engine.applyVisualChanges([{ type: `setText`, selector: `.x`, value: `b` }]);
+      expect(document.querySelector(`p.x`).textContent).to.equal(`b`);
+      expect(document.querySelector(`script.x`).textContent).to.equal(`{}`);
+    });
+
+    it(`still refuses a blocked element the page adds after apply`, async function() {
+      document.body.innerHTML = `<p class="x">a</p>`;
+      engine.applyVisualChanges([{ type: `setText`, selector: `.x`, value: `b` }]);
+      const script = document.createElement(`script`);
+      script.className = `x`;
+      script.type = `application/json`;
+      script.textContent = `{}`;
+      document.body.appendChild(script);
+      await tick();
+      expect(document.querySelector(`p.x`).textContent).to.equal(`b`);
+      expect(script.textContent).to.equal(`{}`);
+    });
+
+    it(`still refuses a blocked element on a re-apply after the page changes`, async function() {
+      document.body.innerHTML = `<p class="x">a</p><script class="x" type="application/json">{}</script>`;
+      engine.applyVisualChanges([
+        { type: `setText`, selector: `.x`, value: `b` },
+        { type: `setAttribute`, selector: `.x`, attribute: `type`, value: `text/javascript` },
+      ]);
+      const script = document.querySelector(`script.x`);
+      script.textContent = `{"page":1}`;
+      document.querySelector(`p.x`).textContent = `page text`;
+      await tick();
+      expect(document.querySelector(`p.x`).textContent).to.equal(`b`);
+      expect(script.textContent).to.equal(`{"page":1}`);
+      expect(script.getAttribute(`type`)).to.equal(`application/json`);
     });
   });
 

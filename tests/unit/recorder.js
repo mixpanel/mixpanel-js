@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import { EventType } from '../../src/recorder/rrweb-entrypoint';
 
 import sinon from 'sinon';
-import { window } from '../../src/window';
+import { window } from '../../src/utils/window';
 import localStorage from 'localStorage';
 import { setupFakeIDB, idbGetItem, idbSetItem } from './test-utils/indexed-db';
 import { MixpanelRecorder } from '../../src/recorder/recorder';
@@ -205,6 +205,15 @@ describe(`Recorder`, function() {
       await recorder.resumeRecording(true);
       expect(mockRrweb.recordStub.callCount).to.equal(1);
       expect(recorder.getActiveReplayId()).to.not.equal(`test-replay-id`);
+    });
+
+    it(`does not start a new recording when stopped while it reads the registry`, async function () {
+      const resumed = recorder.resumeRecording(true);
+      await recorder.stopRecording();
+      await resumed;
+
+      expect(mockRrweb.recordStub.callCount).to.equal(0);
+      expect(recorder.isRecording()).to.not.be.ok;
     });
   });
 

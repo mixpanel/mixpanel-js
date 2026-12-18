@@ -8,7 +8,7 @@
  *   'exempt_measurement'  exempt-events.js events are sent, and remote settings fetched
  */
 
-import { console } from './utils';
+import { console } from '../utils';
 
 /** @const */ var CONSENT_MODE_NO_CONSENT_REQUIRED = 'no_consent_required';
 /** @const */ var CONSENT_MODE_REQUIRE_CONSENT = 'require_consent';

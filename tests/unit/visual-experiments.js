@@ -85,11 +85,11 @@ describe(`VisualExperimentsManager`, function () {
     // requestAnimationFrame is required by the engine.
     pretendToBeVisual: true,
     reImportModules: [
-      `../../src/window`,
-      `../../src/navigation`,
+      `../../src/utils/window`,
+      `../../src/utils/navigation`,
       `../../src/visual-experiments/engine`,
       `../../src/visual-experiments/anti-flicker`,
-      `../../src/url-matching`,
+      `../../src/utils/url-matching`,
       `../../src/visual-experiments/exposure-watcher`,
       `../../src/visual-experiments/index`,
     ],

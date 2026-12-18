@@ -1,5 +1,5 @@
 /* eslint camelcase: "off", eqeqeq: "off" */
-import { Config } from './config';
+import { Config } from '../config';
 import { NpoPromise, Promise } from './promise-polyfill';
 import { window } from './window';
 
@@ -871,7 +871,9 @@ var BLOCKED_UA_STRS = [
     'chrome-lighthouse',
     'facebookexternal',
     'petalbot',
-    'pinterest',
+    // The Pinterest app also includes Pinterest in its browser user agent.
+    'pinterestbot',
+    'pinterest.com/bot.html',
     'screaming frog',
     'yahoo! slurp',
     'yandex',

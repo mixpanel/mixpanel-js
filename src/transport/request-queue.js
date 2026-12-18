@@ -1,7 +1,7 @@
-import { SharedLock } from './shared-lock';
-import { batchedThrottle, cheap_guid, console_with_prefix, localStorageSupported, _ } from './utils'; // eslint-disable-line camelcase
-import { LocalStorageWrapper } from './storage/local-storage';
-import { Promise } from './promise-polyfill';
+import { SharedLock } from '../storage/shared-lock';
+import { batchedThrottle, cheap_guid, console_with_prefix, localStorageSupported, _ } from '../utils'; // eslint-disable-line camelcase
+import { LocalStorageWrapper } from '../storage/local-storage';
+import { Promise } from '../utils/promise-polyfill';
 
 var logger = console_with_prefix('batch');
 

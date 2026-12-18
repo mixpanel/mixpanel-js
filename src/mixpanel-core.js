@@ -1,14 +1,14 @@
 /* eslint camelcase: "off" */
 import {Config, TARGETING_FILENAME} from './config';
 import { MAX_RECORDING_MS, _, console, userAgent, document, navigator, slice, NOOP_FUNC, JSONStringify, safewrap } from './utils';
-import { window } from './window';
+import { window } from './utils/window';
 import { Autocapture } from './autocapture';
 import { FeatureFlagManager } from './flags';
 import { VisualExperimentsManager } from './visual-experiments';
 import { RecorderManager } from './recorder-manager';
 import { FormTracker, LinkTracker } from './dom-trackers';
-import { RequestBatcher } from './request-batcher';
-import { Promise } from './promise-polyfill';
+import { RequestBatcher } from './transport/request-batcher';
+import { Promise } from './utils/promise-polyfill';
 import { MixpanelGroup } from './mixpanel-group';
 import { MixpanelPeople } from './mixpanel-people';
 import {
@@ -16,8 +16,8 @@ import {
     PEOPLE_DISTINCT_ID_KEY,
     ALIAS_ID_KEY
 } from './mixpanel-persistence';
-import { ConsentManager } from './consent-manager';
-import { exemptEventProperties } from './exempt-events';
+import { ConsentManager } from './consent/manager';
+import { exemptEventProperties } from './consent/exempt-events';
 
 /*
  * Mixpanel JS Library
@@ -138,7 +138,6 @@ var DEFAULT_CONFIG = {
     'opt_out_tracking_persistence_type': 'localStorage',
     'opt_out_tracking_cookie_prefix':    null,
     'consent_mode':                      null,
-    'consent_exempt_allowlist':          {}, // {events: [...], properties: [...]} added to the exempt defaults
     'property_blacklist':                [],
     'xhr_headers':                       {}, // { header: value, header2: value }
     'ignore_dnt':                        false,
@@ -1204,16 +1203,6 @@ MixpanelLib.prototype._encode_data_for_request = function(data) {
     return {'data': encoded_data};
 };
 
-/**
- * @param {string} event_name
- * @param {Object} properties
- * @returns {Object|null} what's sent for the event before consent, or null if it isn't sent
- */
-MixpanelLib.prototype._exempt_event_properties = function(event_name, properties) {
-    var consent_exempt_allowlist = this.get_config('consent_exempt_allowlist');
-    return exemptEventProperties(event_name, properties, _.isObject(consent_exempt_allowlist) ? consent_exempt_allowlist : {});
-};
-
 // internal method for handling track vs batch-enqueue logic
 MixpanelLib.prototype._track_or_batch = function(options, callback) {
     var truncated_data = _.truncate(options.data, 255);
@@ -1267,8 +1256,7 @@ MixpanelLib.prototype._track_or_batch = function(options, callback) {
  * To track link clicks or form submissions, see track_links() or track_forms().
  *
  * With consent_mode 'exempt', until an opt-in only anonymous page views, clicks, scrolls and page
- * exits are sent (see consent_exempt_allowlist). The before_send_events hook doesn't run on them;
- * on_track does, before the filter.
+ * exits are sent. The before_send_events hook doesn't run on them; on_track does, before the filter.
  *
  * @example
  * ```js
@@ -1384,7 +1372,7 @@ MixpanelLib.prototype.track = function(event_name, properties, options, callback
     // filtered here, before anything else sees the event; exempt sends skip before_send_events,
     // so no hook adds to it after this
     if (exempt_measurement) {
-        properties = this._exempt_event_properties(event_name, properties);
+        properties = exemptEventProperties(event_name, properties);
         if (!properties) {
             callback(0);
             return;
@@ -2188,9 +2176,6 @@ MixpanelLib.prototype.name_tag = function(name_tag) {
  *       // 'require_consent' or 'exempt'. opt_out_tracking_by_default applies only when
  *       // it's unset. Fixed at init.
  *       consent_mode: null
- *
- *       // extra events and properties consent_mode 'exempt' sends before consent
- *       consent_exempt_allowlist: {events: [], properties: []}
  *
  *       // type of persistent store for super properties (cookie/
  *       // localStorage) if set to 'localStorage', any existing
