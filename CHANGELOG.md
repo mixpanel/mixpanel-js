@@ -1,13 +1,14 @@
 **2.88.0** (18 Dec 2026)
 
-- Security: the loader snippet and GTM wrapper now ignore `MIXPANEL_CUSTOM_LIB_URL` unless it is a string, so injected page markup can't make the snippet load a different script. Update your pasted snippet to get this fix.
-- Security: visual experiments can now change only safe elements and attributes, and URLs they set must use safe schemes. Refused changes are skipped with a console warning, so a live experiment that relied on one stops applying that change.
-- Removes the `consent_exempt_allowlist` config added in 2.87.0. With `consent_mode: 'exempt'`, only the fixed set of events and properties is sent before consent. The option is ignored if it is still set.
-- `mixpanel.flags.get_variant_sync()` takes an optional third argument: `{openfeature_provider: true}` adds `$openfeature_provider: true` to the exposure event. The Mixpanel OpenFeature provider uses it.
-- The install snippet now queues `pause_session_recording()` and `resume_session_recording()` calls made before the SDK loads, instead of throwing. Update your pasted snippet to get this (thanks @sajdakabir!).
-- Fixes `stop_session_recording()` and `opt_out_tracking()` not stopping a session recording that was still starting (thanks @pkuczynski!).
-- Fixes an uncaught `TypeError` when opening IndexedDB on some WebKit browsers (thanks @pkuczynski!).
-- Fixes the Pinterest iOS and Android in-app browsers being treated as bots, which dropped their events (thanks @shtepcell!).
+- Security: the loader snippet uses `MIXPANEL_CUSTOM_LIB_URL` only when it is a string. An element whose `id` or `name` is `MIXPANEL_CUSTOM_LIB_URL` also shows up as a window global, so injected markup could make the snippet load a different script. The GTM wrapper gets the same fix. Sites that paste the snippet need to update their copy to get it.
+- Security: visual experiments now change only safe elements and attributes. Variants can no longer change `script`, `style`, `link`, `base`, `meta`, `head`, `frame`, `frameset` or `template` elements, or set text on `html`. `iframe`, `object` and `embed` accept only `setStyle` and `hide`. Attributes come from a per-element allowlist instead of a blocklist. `href` accepts only `http`, `https`, `mailto` and `tel` URLs, and `src`, `poster` and `srcset` accept only `http`, `https` and `data:image/` URLs, plus relative URLs. Refused changes are skipped with a warning. A live experiment that relies on a refused attribute stops applying that one change.
+- Removes the `consent_exempt_allowlist` config added in 2.87.0. With `consent_mode: 'exempt'`, the SDK sends only the fixed set of events and properties before consent, and ignores the option if it is still set.
+- Adds an optional third argument to `mixpanel.flags.get_variant_sync()`: with `{openfeature_provider: true}`, the `$experiment_started` exposure includes `$openfeature_provider: true`. The Mixpanel OpenFeature provider will pass it, so OpenFeature usage can be told apart from direct SDK calls. Calls without the argument are unchanged.
+- The install snippet now queues `pause_session_recording()` and `resume_session_recording()` calls made before the SDK loads, like start and stop. Before, they threw a TypeError. Sites that paste the snippet need to update their copy to get this (thanks @sajdakabir!).
+- Fixes `stop_session_recording()` and `opt_out_tracking()` losing to a session recording start that was still pending: the recording no longer starts once the recorder bundle or the recording registry read finishes (thanks @pkuczynski!).
+- Fixes an uncaught `TypeError` when opening IndexedDB on WebKit browsers that don't return the database in the upgrade event. Initialization now reads the database from the open request, and rejects instead of throwing when it still can't get one (thanks @pkuczynski!).
+- Fixes the Pinterest iOS and Android in-app browsers being treated as bots, which dropped their events. Only `Pinterestbot` and the `pinterest.com/bot.html` crawler are now treated as bots (thanks @shtepcell!).
+- Reorganizes `src/` into `consent/`, `utils/` and `transport/` folders and adds an `AGENTS.md` guide for contributors. No runtime changes.
 
 **2.87.0** (1 Dec 2026)
 
