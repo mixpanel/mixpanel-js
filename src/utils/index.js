@@ -1560,8 +1560,6 @@ _.info = {
             return 'Android Mobile';
         } else if (_.includes(user_agent, 'Konqueror')) {
             return 'Konqueror';
-        } else if (_.includes(user_agent, 'Firefox')) {
-            return 'Firefox';
         } else if (_.includes(user_agent, 'MSIE') || _.includes(user_agent, 'Trident/')) {
             return 'Internet Explorer';
         } else if (_.includes(user_agent, 'Gecko')) {
