@@ -1549,6 +1549,8 @@ _.info = {
             return 'UC Browser';
         } else if (_.includes(user_agent, 'FxiOS')) {
             return 'Firefox iOS';
+        } else if (_.includes(user_agent, 'Firefox')) {
+            return 'Firefox';
         } else if (_.includes(vendor, 'Apple')) {
             if (_.includes(user_agent, 'Mobile')) {
                 return 'Mobile Safari';
